@@ -1,6 +1,6 @@
 name: release
 # Push a tag like v0.2.0 to build the installer and portable zip and publish a GitHub release.
-# The release notes are that version's section of CHANGELOG.md; the run fails early if it's missing.
+# The release note are that version's section of CHANGELOG.md; the run fails early if it's missing.
 on:
   push:
     tags: ['v*']
