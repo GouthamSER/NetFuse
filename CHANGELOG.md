@@ -5,6 +5,10 @@ entry here before pushing a version tag.
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-11-16
+
+First NetFuse release: bug-fixed edition of net-merge 0.3.7 by Goutham Josh. Original project by Rohit Mahto.
+
 ### Fixed
 - **A replugged adapter keeps working.** An adapter that came back under the same name with a new
   interface index (a USB tether, say) while a flow was still open kept its old index, so new
