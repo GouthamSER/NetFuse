@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=net-merge
+Name=NetFuse
 GenericName=Connection merger
 Comment=Use all your network adapters at once
 Exec=net-merge tray

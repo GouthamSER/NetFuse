@@ -9,6 +9,12 @@ entry here before pushing a version tag.
 
 First NetFuse release: bug-fixed edition of net-merge 0.3.7 by Goutham Josh. Original project by Rohit Mahto.
 
+### Changed
+- **NetFuse name and new logo.** The installer, Start menu and desktop shortcuts, setup icon, file properties of
+  the exes, tray icon and tooltip, Linux menu entry and the README show the new name and logo. The tray icon
+  and the `.ico` are drawn at 16, 32, 48 and 64 px. Commands and file names stay `net-merge`.
+- The update check, `install.sh` and `install.ps1` now use `GouthamSER/NetFuse`.
+
 ### Fixed
 - **A replugged adapter keeps working.** An adapter that came back under the same name with a new
   interface index (a USB tether, say) while a flow was still open kept its old index, so new

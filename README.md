@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://net-merge.org">Website</a> ·
-  <a href="https://github.com/net-merge/net-merge/releases/latest">Download</a> ·
+  <a href="https://github.com/GouthamSER/NetFuse/releases/latest">Download</a> ·
   <a href="#android">Android</a> ·
   <a href="#install">Install</a> ·
   <a href="#whats-fixed-in-this-edit">What's fixed</a> ·
@@ -28,10 +28,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/net-merge/net-merge/actions/workflows/ci.yml"><img src="https://github.com/net-merge/net-merge/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/net-merge/net-merge/releases"><img src="https://img.shields.io/github/v/release/net-merge/net-merge" alt="Latest release"></a>
-  <a href="https://github.com/net-merge/net-merge/releases"><img src="https://img.shields.io/github/downloads/net-merge/net-merge/total" alt="Downloads"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/net-merge/net-merge" alt="MIT license"></a>
+  <a href="https://github.com/GouthamSER/NetFuse/actions/workflows/ci.yml"><img src="https://github.com/GouthamSER/NetFuse/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/GouthamSER/NetFuse/releases"><img src="https://img.shields.io/github/v/release/GouthamSER/NetFuse" alt="Latest release"></a>
+  <a href="https://github.com/GouthamSER/NetFuse/releases"><img src="https://img.shields.io/github/downloads/GouthamSER/NetFuse/total" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/GouthamSER/NetFuse" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-blue" alt="Windows, macOS, Linux and Android">
   <a href="https://buymeacoffee.com/rohit267"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-rohit267-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
   <a href="https://paypal.me/champdev"><img src="https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white" alt="Donate with PayPal"></a>
@@ -81,7 +81,7 @@ Details are in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. New tests are in
 To use the fixed code, build it from source (needs Go 1.27 or newer):
 
 ```
-git clone <your copy of this repository> netfuse && cd netfuse
+git clone https://github.com/GouthamSER/NetFuse.git && cd NetFuse
 go test ./...
 go build -o net-merge ./cmd/net-merge
 ```
@@ -110,16 +110,16 @@ spread over all your links.
 **macOS and Linux**: paste this into a terminal.
 
 ```
-curl -fsSL https://raw.githubusercontent.com/net-merge/net-merge/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/GouthamSER/NetFuse/main/install.sh | sh
 ```
 
 **Windows**: paste this into PowerShell.
 
 ```
-irm https://raw.githubusercontent.com/net-merge/net-merge/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/GouthamSER/NetFuse/main/install.ps1 | iex
 ```
 
-Antivirus blocked it? Download [net-merge-setup.exe](https://github.com/net-merge/net-merge/releases/latest/download/net-merge-setup.exe)
+Antivirus blocked it? Download [net-merge-setup.exe](https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-setup.exe)
 and double-click it instead.
 
 That's it: net-merge is installed and its icon appears in the menu bar or tray. On Linux the script
@@ -145,7 +145,7 @@ brew install net-merge/tap/net-merge && sudo "$(brew --prefix)/bin/net-merge" in
 **macOS without Homebrew**:
 
 ```
-curl -fsSL https://github.com/net-merge/net-merge/releases/latest/download/net-merge-macos-universal.tar.gz | tar -xz -C /tmp net-merge && sudo /tmp/net-merge install && net-merge tray
+curl -fsSL https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-macos-universal.tar.gz | tar -xz -C /tmp net-merge && sudo /tmp/net-merge install && net-merge tray
 ```
 
 **Debian, Ubuntu, Linux Mint, Pop!_OS, Raspberry Pi OS** (apt):
@@ -192,12 +192,12 @@ brew install net-merge/tap/net-merge && sudo setcap cap_net_admin,cap_net_raw+ep
 **Any other Linux** (any CPU):
 
 ```
-curl -fsSL https://github.com/net-merge/net-merge/releases/latest/download/net-merge-linux-$(uname -m).tar.gz | tar -xz -C /tmp net-merge && sudo install -m 755 /tmp/net-merge /usr/local/bin/ && sudo setcap cap_net_admin,cap_net_raw+ep /usr/local/bin/net-merge
+curl -fsSL https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-linux-$(uname -m).tar.gz | tar -xz -C /tmp net-merge && sudo install -m 755 /tmp/net-merge /usr/local/bin/ && sudo setcap cap_net_admin,cap_net_raw+ep /usr/local/bin/net-merge
 ```
 
-**Windows by hand**: download [net-merge-setup.exe](https://github.com/net-merge/net-merge/releases/latest/download/net-merge-setup.exe)
+**Windows by hand**: download [net-merge-setup.exe](https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-setup.exe)
 and run it. Windows may warn because the app is not signed yet: click *More info*, then *Run anyway*.
-There is also a [portable zip](https://github.com/net-merge/net-merge/releases/latest/download/net-merge-portable.zip).
+There is also a [portable zip](https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-portable.zip).
 
 Then start it with `net-merge tray` (Linux, macOS) or from the Start menu (Windows).
 </details>
@@ -243,7 +243,7 @@ It needs Android 8.0 or newer.
   doesn't use one.
 - **Mobile data stays on** while net-merge runs, so keep an eye on your data plan.
 - **One VPN at a time:** Android lets only one VPN app run, so net-merge can't run next to another VPN.
-- **Problems?** [Open an issue](https://github.com/net-merge/net-merge/issues/new/choose) and pick *Android*.
+- **Problems?** [Open an issue](https://github.com/GouthamSER/NetFuse/issues/new/choose) and pick *Android*.
   The code is in [net-merge/android](https://github.com/net-merge/android).
 
 ## Uninstall
@@ -252,13 +252,13 @@ It needs Android 8.0 or newer.
 installed (Homebrew, apt, dnf, zypper, apk, pacman or the download), with its repository and key.
 
 ```
-curl -fsSL https://raw.githubusercontent.com/net-merge/net-merge/main/install.sh | sh -s -- uninstall
+curl -fsSL https://raw.githubusercontent.com/GouthamSER/NetFuse/main/install.sh | sh -s -- uninstall
 ```
 
 **Windows**: paste this into PowerShell, or use *Settings > Apps > Installed apps > net-merge > Uninstall*.
 
 ```
-& "$env:ProgramFiles\net-merge\net-merge.exe" quit; Start-Process "$env:ProgramFiles\net-merge\unins000.exe" '/SILENT' -Verb RunAs -Wait
+& "$env:ProgramFiles\NetFuse\net-merge.exe" quit; Start-Process "$env:ProgramFiles\NetFuse\unins000.exe" '/SILENT' -Verb RunAs -Wait
 ```
 
 Your network goes back to normal as soon as net-merge stops: it removes its virtual adapter and routes
@@ -333,7 +333,7 @@ net-merge quit; net-merge autostart off; sudo rm -f /usr/local/bin/net-merge
 
 ```nix
 # flake.nix
-inputs.net-merge.url = "github:net-merge/net-merge";
+inputs.net-merge.url = "github:GouthamSER/NetFuse";
 
 # configuration.nix (with `inputs` passed via specialArgs)
 imports = [ inputs.net-merge.nixosModules.default ];
@@ -343,7 +343,7 @@ programs.net-merge = {
 };
 ```
 
-To try it without installing: `sudo nix run github:net-merge/net-merge -- run`.
+To try it without installing: `sudo nix run github:GouthamSER/NetFuse -- run`.
 
 ## Add a second connection
 
