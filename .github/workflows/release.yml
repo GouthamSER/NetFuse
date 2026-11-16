@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = '${{ github.ref_name }}'
-          $title = 'net-merge ' + $tag.TrimStart('v')
+          $title = 'NetFuse ' + $tag.TrimStart('v')
           $files = Get-ChildItem dist/net-merge-setup-*.exe, dist/net-merge-*-portable.zip
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {   # release already created by hand: refresh files and notes
@@ -68,7 +68,9 @@ jobs:
   # two releases and publishes them on GitHub Pages: sudo apt install net-merge, dnf, zypper, apk,
   # pacman. Needs the secrets APT_GPG_PRIVATE_KEY (armored private signing key) and
   # APK_RSA_PRIVATE_KEY (PEM), and Pages set to "GitHub Actions".
+  # Off by default (needs the signing secrets above): set the repository variable PUBLISH_REPOS to true.
   repos:
+    if: ${{ vars.PUBLISH_REPOS == 'true' }}
     needs: linux
     runs-on: ubuntu-latest
     permissions:
