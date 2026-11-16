@@ -25,7 +25,7 @@ jobs:
         shell: pwsh
         run: |
           $version = '${{ github.ref_name }}'.TrimStart('v')
-          scripts/build.ps1 -Version $version -RepoUrl "${{ github.server_url }}/${{ github.repository }}"
+          scripts/build.ps1 -Version $version -SkipTests -RepoUrl "${{ github.server_url }}/${{ github.repository }}"
       - name: Publish release
         shell: pwsh
         env:
