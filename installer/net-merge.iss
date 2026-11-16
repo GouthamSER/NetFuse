@@ -1,4 +1,4 @@
-; Inno Setup script. Built by scripts/build.ps1 (needs dist/ filled first):
+; Inno Setup script for NetFuse (a bug-fixed edition of net-merge). File and command names keep "net-merge". Built by scripts/build.ps1 (needs dist/ filled first):
 ;   ISCC /DVersion=0.1.0 installer\net-merge.iss
 #ifndef Version
   #define Version "0.0.0"
@@ -6,18 +6,18 @@
 
 [Setup]
 AppId={{8F2A6C1E-5B3D-4E7A-9C41-2D6B8E0F7A13}
-AppName=net-merge
+AppName=NetFuse
 AppVersion={#Version}
-AppVerName=net-merge {#Version}
-AppPublisher=net-merge contributors
+AppVerName=NetFuse {#Version}
+AppPublisher=Goutham Josh (original net-merge by Rohit Mahto)
 #ifdef RepoUrl
 AppPublisherURL={#RepoUrl}
 AppSupportURL={#RepoUrl}/issues
 AppUpdatesURL={#RepoUrl}/releases
 #endif
 VersionInfoVersion={#Version}
-DefaultDirName={autopf}\net-merge
-DefaultGroupName=net-merge
+DefaultDirName={autopf}\NetFuse
+DefaultGroupName=NetFuse
 DisableProgramGroupPage=yes
 ; The TUN adapter and routes need admin, and so does writing to Program Files.
 PrivilegesRequired=admin
@@ -31,6 +31,7 @@ LicenseFile=LICENSE
 SourceDir=..
 OutputDir=dist
 OutputBaseFilename=net-merge-setup-{#Version}
+SetupIconFile=dist\net-merge.ico
 UninstallDisplayIcon={app}\net-merge.ico
 CloseApplications=no
 ; Uninstall removes %LOCALAPPDATA%\net-merge (status/log files) of the user who installed.
@@ -40,7 +41,7 @@ UsedUserAreasWarning=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "autostart"; Description: "Start net-merge when I sign in (no UAC prompt)"; GroupDescription: "Startup:"; Flags: unchecked
+Name: "autostart"; Description: "Start NetFuse when I sign in (no UAC prompt)"; GroupDescription: "Startup:"; Flags: unchecked
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: unchecked
 
 [Files]
@@ -54,13 +55,13 @@ Source: "THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion isreadme
 
 [Icons]
-Name: "{autoprograms}\net-merge"; Filename: "{app}\net-merge-tray.exe"; IconFilename: "{app}\net-merge.ico"; Comment: "Use all your network adapters at once"
-Name: "{autodesktop}\net-merge"; Filename: "{app}\net-merge-tray.exe"; IconFilename: "{app}\net-merge.ico"; Tasks: desktopicon
+Name: "{autoprograms}\NetFuse"; Filename: "{app}\net-merge-tray.exe"; IconFilename: "{app}\net-merge.ico"; Comment: "Use all your network adapters at once"
+Name: "{autodesktop}\NetFuse"; Filename: "{app}\net-merge-tray.exe"; IconFilename: "{app}\net-merge.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\net-merge.exe"; Parameters: "autostart on"; Flags: runhidden; Tasks: autostart; StatusMsg: "Enabling start at sign-in..."
 ; The installer is already elevated, so the tray starts without a second UAC prompt.
-Filename: "{app}\net-merge-tray.exe"; Description: "Start net-merge now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\net-merge-tray.exe"; Description: "Start NetFuse now"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 Filename: "{app}\net-merge.exe"; Parameters: "autostart off"; Flags: runhidden; RunOnceId: "AutostartOff"

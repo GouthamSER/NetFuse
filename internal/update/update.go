@@ -13,7 +13,7 @@ import (
 )
 
 // Repo is where releases are read from.
-const Repo = "net-merge/net-merge"
+const Repo = "GouthamSER/NetFuse"
 
 // ReleasesURL is what the tray opens: GitHub redirects it to the newest release.
 const ReleasesURL = "https://github.com/" + Repo + "/releases/latest"

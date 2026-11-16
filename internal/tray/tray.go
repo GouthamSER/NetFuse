@@ -67,7 +67,7 @@ func (u *trayUI) onReady() {
 		close(u.ready)
 	}
 	systray.SetIcon(u.iconOff)
-	systray.SetTooltip("net-merge")
+	systray.SetTooltip("NetFuse")
 	u.header = systray.AddMenuItem("net-merge", "")
 	u.header.Disable()
 	systray.AddSeparator()
