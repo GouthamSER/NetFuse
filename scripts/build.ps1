@@ -3,7 +3,8 @@
 # Needs Go and Inno Setup 6 (ISCC.exe on PATH, in a default install dir, or in $env:ISCC).
 param(
     [string]$Version = '0.0.0',
-    [string]$RepoUrl = ''
+    [string]$RepoUrl = '',
+    [switch]$SkipTests   # the release workflow: ci.yml already runs vet and tests, and a flaky test must not block a release
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
@@ -19,8 +20,10 @@ if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.2.3,
 if (Test-Path dist) { Remove-Item dist -Recurse -Force }
 New-Item -ItemType Directory dist | Out-Null
 
-Invoke-Native 'go vet'  { go vet ./... }
-Invoke-Native 'go test' { go test ./... }
+if (-not $SkipTests) {
+    Invoke-Native 'go vet'  { go vet ./... }
+    Invoke-Native 'go test' { go test ./... }
+}
 
 # Version info, icon and manifest for each exe: antivirus ML models flag bare unsigned Go exes
 # (Microsoft's Trojan:Win32/Wacatac.B!ml).
