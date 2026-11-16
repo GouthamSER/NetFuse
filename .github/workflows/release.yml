@@ -57,7 +57,7 @@ jobs:
       - name: Build tarballs and packages
         run: |
           v='${{ github.ref_name }}'; v=${v#v}
-          scripts/build-linux.sh "$v" dist
+          bash scripts/build-linux.sh "$v" dist
           ls dist
       - name: Upload to the release
         env:
@@ -110,8 +110,8 @@ jobs:
           # pkg.net-merge.org passes requests through to this Pages site (net-merge/website, pkg.ts)
           REPO_BASE_URL: https://pkg.net-merge.org
         run: |
-          scripts/build-repos.sh pkgs site
-          scripts/build-container-repos.sh pkgs site
+          bash scripts/build-repos.sh pkgs site
+          bash scripts/build-container-repos.sh pkgs site
           du -sh site
           test "$(du -sm site | cut -f1)" -lt 900 || { echo "site is too big for GitHub Pages"; exit 1; }
       - uses: actions/configure-pages@v5
