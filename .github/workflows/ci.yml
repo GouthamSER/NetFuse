@@ -124,7 +124,7 @@ jobs:
       - name: Build the packages for every CPU
         run: |
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0
-          scripts/build-linux.sh 0.0.0 dist
+          bash scripts/build-linux.sh 0.0.0 dist
           ls dist | wc -l
       - name: Validate the desktop and AppStream files
         run: |
@@ -137,8 +137,8 @@ jobs:
           key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
           openssl genrsa -out "$RUNNER_TEMP/net-merge.rsa" 2048
           openssl rsa -in "$RUNNER_TEMP/net-merge.rsa" -pubout -out "$RUNNER_TEMP/net-merge.rsa.pub"
-          GPG_KEY_ID=$key REPO_BASE_URL=http://localhost:8000 scripts/build-repos.sh dist site
-          GPG_KEY_ID=$key APK_KEY="$RUNNER_TEMP/net-merge.rsa" scripts/build-container-repos.sh dist site
+          GPG_KEY_ID=$key REPO_BASE_URL=http://localhost:8000 bash scripts/build-repos.sh dist site
+          GPG_KEY_ID=$key APK_KEY="$RUNNER_TEMP/net-merge.rsa" bash scripts/build-container-repos.sh dist site
           echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
           echo "KEY=$key" >> "$GITHUB_ENV"
           python3 -m http.server 8000 --directory site >/dev/null 2>&1 &
