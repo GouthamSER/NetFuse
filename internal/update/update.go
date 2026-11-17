@@ -30,7 +30,7 @@ func Latest(ctx context.Context) (string, error) {
 		return "", err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "net-merge")
+	req.Header.Set("User-Agent", "netfuse")
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", err

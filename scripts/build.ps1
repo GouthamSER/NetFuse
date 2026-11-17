@@ -28,16 +28,16 @@ if (-not $SkipTests) {
 # Version info, icon and manifest for each exe: antivirus ML models flag bare unsigned Go exes
 # (Microsoft's Trojan:Win32/Wacatac.B!ml).
 function New-Resources([string]$Exe, [string]$Description) {
-    Invoke-Native "resources $Exe" { go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --out cmd\net-merge\rsrc --icon packaging\icons\hicolor\256x256\apps\net-merge.png --manifest cli --product-name NetFuse --file-description $Description --original-filename $Exe --product-version $Version --file-version $Version --copyright 'Goutham Josh; original net-merge by Rohit Mahto' }
+    Invoke-Native "resources $Exe" { go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --out cmd\netfuse\rsrc --icon packaging\icons\hicolor\256x256\apps\netfuse.png --manifest cli --product-name NetFuse --file-description $Description --original-filename $Exe --product-version $Version --file-version $Version --copyright 'Goutham Josh; original net-merge by Rohit Mahto' }
 }
 
 # One source, two exes: a console CLI, and a windowless build that defaults to the tray.
-New-Resources 'net-merge.exe' 'NetFuse'
-Invoke-Native 'build cli'  { go build -trimpath -ldflags "-s -w -X main.version=$Version" -o dist\net-merge.exe .\cmd\net-merge }
-New-Resources 'net-merge-tray.exe' 'NetFuse tray'
-Invoke-Native 'build tray' { go build -trimpath -ldflags "-s -w -H=windowsgui -X main.defaultCmd=tray -X main.version=$Version" -o dist\net-merge-tray.exe .\cmd\net-merge }
-Remove-Item cmd\net-merge\rsrc_windows_amd64.syso
-Invoke-Native 'icon' { .\dist\net-merge.exe _icon dist\net-merge.ico }
+New-Resources 'netfuse.exe' 'NetFuse'
+Invoke-Native 'build cli'  { go build -trimpath -ldflags "-s -w -X main.version=$Version" -o dist\netfuse.exe .\cmd\netfuse }
+New-Resources 'netfuse-tray.exe' 'NetFuse tray'
+Invoke-Native 'build tray' { go build -trimpath -ldflags "-s -w -H=windowsgui -X main.defaultCmd=tray -X main.version=$Version" -o dist\netfuse-tray.exe .\cmd\netfuse }
+Remove-Item cmd\netfuse\rsrc_windows_amd64.syso
+Invoke-Native 'icon' { .\dist\netfuse.exe _icon dist\netfuse.ico }
 
 & "$PSScriptRoot\fetch-wintun.ps1" -OutDir dist
 
@@ -50,8 +50,8 @@ if (-not $iscc) { throw 'ISCC.exe not found. Install Inno Setup 6 or set $env:IS
 
 $isccArgs = @("/DVersion=$Version")
 if ($RepoUrl) { $isccArgs += "/DRepoUrl=$RepoUrl" }
-Invoke-Native 'inno setup' { & $iscc @isccArgs installer\net-merge.iss }
+Invoke-Native 'inno setup' { & $iscc @isccArgs installer\netfuse.iss }
 
-$portable = "dist\net-merge-$Version-portable.zip"
-Compress-Archive -Path dist\net-merge.exe, dist\net-merge-tray.exe, dist\wintun.dll, dist\wintun-LICENSE.txt, LICENSE, THIRD-PARTY-NOTICES.md, README.md -DestinationPath $portable
-Get-ChildItem dist\net-merge-setup-$Version.exe, $portable | ForEach-Object { '{0}  {1:N1} MB' -f $_.Name, ($_.Length / 1MB) }
+$portable = "dist\netfuse-$Version-portable.zip"
+Compress-Archive -Path dist\netfuse.exe, dist\netfuse-tray.exe, dist\wintun.dll, dist\wintun-LICENSE.txt, LICENSE, THIRD-PARTY-NOTICES.md, README.md -DestinationPath $portable
+Get-ChildItem dist\netfuse-setup-$Version.exe, $portable | ForEach-Object { '{0}  {1:N1} MB' -f $_.Name, ($_.Length / 1MB) }

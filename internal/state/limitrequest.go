@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"net-merge/internal/engine"
+	"netfuse/internal/engine"
 )
 
 // A running tray or `run` may be elevated and cannot be signalled from a normal shell, so a limit

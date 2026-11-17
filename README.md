@@ -4,7 +4,7 @@
 
 <h1 align="center">NetFuse</h1>
 
-<p align="center"><sub>net-merge, bug-fixed edition. The command is still <code>net-merge</code>.</sub></p>
+<p align="center"><sub>A bug-fixed edition of net-merge. The command is <code>netfuse</code>; <code>net-merge</code> still works on Linux and macOS.</sub></p>
 
 <p align="center">
   <strong>Use all your internet connections at the same time.</strong><br>
@@ -43,12 +43,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/demo.gif" width="600" alt="Speed test on a Mac with Wi-Fi and an Android phone: the net-merge menu shows both connections carrying traffic, and the download reaches about 326 Mbit/s">
+  <img src="docs/demo.gif" width="600" alt="Speed test on a Mac with Wi-Fi and an Android phone: the netfuse menu shows both connections carrying traffic, and the download reaches about 326 Mbit/s">
   <br>
   <sub>A Mac with Wi-Fi + an Android phone. The menu shows both connections working at once. <a href="docs/demo.mp4">Watch the full 45-second video.</a></sub>
 </p>
 
-net-merge uses all your network adapters together. It works on **Windows, macOS and Linux**. It is free.
+netfuse uses all your network adapters together. It works on **Windows, macOS and Linux**. It is free.
 There is no account, no server and no VPN.
 
 A real test with Wi-Fi + an Android USB tether + an iPhone hotspot, 9 downloads at once:
@@ -60,9 +60,9 @@ A real test with Wi-Fi + an Android USB tether + an iPhone hotspot, 9 downloads 
 
 ## What's fixed in this edit
 
-This copy is a bug-fixed edit of net-merge by **Goutham Josh**. The original design, code and idea are by
-**Rohit Mahto (rohit267)** and are unchanged in spirit: all credit for net-merge itself stays with him.
-This edit only fixes bugs found in a code review, and adds tests for each fix.
+NetFuse is a bug-fixed edition of **net-merge**, edited by **Goutham Josh**. The idea, the design and
+nearly all of the code are by **Rohit Mahto (rohit267)**, the original developer, and stay his. This edit
+fixes bugs found in a code review, adds a tray icon and logo, and adds tests for each fix.
 
 | Bug | Fix |
 |---|---|
@@ -70,29 +70,33 @@ This edit only fixes bugs found in a code review, and adds tests for each fix.
 | The SOCKS5 proxy exited on a temporary accept error such as "too many open files". A slow dial could also lose its failure reply to the 15 s handshake deadline. | It waits briefly and keeps serving; the deadline is cleared once the handshake is done. |
 | A SOCKS5 connection that was half-closed, with a peer that never finished, stayed open forever. | It closes after 60 s with no data. |
 | A dead host cost 8 s per adapter before giving up. | One 8 s budget in total, half per adapter, so there is still one failover. |
-| `net-merge limit` requests (a folder every user can write to) were not range-checked, and unknown adapter names could grow `limits.json` without end. | Speed must be 0 to 1,000,000 Mbit/s, names are limited to 256 bytes, and at most 64 caps are kept for unknown adapters. |
-| On Linux another user could bind the `@net-merge` lock socket first and fool `net-merge off` and `net-merge limit`. | The other end of the socket must belong to root or to you. |
+| `netfuse limit` requests (a folder every user can write to) were not range-checked, and unknown adapter names could grow `limits.json` without end. | Speed must be 0 to 1,000,000 Mbit/s, names are limited to 256 bytes, and at most 64 caps are kept for unknown adapters. |
+| On Linux another user could bind the `@netfuse` lock socket first and fool `netfuse off` and `netfuse limit`. | The other end of the socket must belong to root or to you. |
 | `-ipv6 off` was silently replaced by *auto* when the IPv6 box was clicked in the tray. | The box is greyed out in that mode. |
 
-Details are in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. New tests are in
-`internal/engine/regress_test.go` and `internal/state/limitrequest_test.go`.
+Details are in [CHANGELOG.md](CHANGELOG.md). New tests are in `internal/engine/regress_test.go`,
+`internal/state/limitrequest_test.go` and `internal/icon/icon_test.go`.
 
-**The one-line installers below download the official releases, which do not have these fixes yet.**
-To use the fixed code, build it from source (needs Go 1.27 or newer):
+**Names:** the program, the command and the files are now `netfuse` (the original was `net-merge`). On Linux
+and macOS the installer also adds a `net-merge` command that runs `netfuse`. Your saved speed limits are
+found again, because NetFuse reads the old `net-merge` settings folder when it has no folder of its own.
+
+**Install source:** the installers below download releases of this repository. To build it yourself you need
+Go 1.27 or newer:
 
 ```
 git clone https://github.com/GouthamSER/NetFuse.git && cd NetFuse
 go test ./...
-go build -o net-merge ./cmd/net-merge
+go build -ldflags "-X main.version=0.3.8" -o netfuse ./cmd/netfuse
 ```
 
 On Linux give it its network rights once with
-`sudo setcap cap_net_admin,cap_net_raw+ep ./net-merge`, then run `./net-merge tray`. Windows and macOS build
+`sudo setcap cap_net_admin,cap_net_raw+ep ./netfuse`, then run `./netfuse tray`. Windows and macOS build
 steps are in [docs/DEVELOPING.md](docs/DEVELOPING.md#build).
 
 ## How it helps
 
-net-merge gives every new connection to one of your links. When an app opens many connections, they
+netfuse gives every new connection to one of your links. When an app opens many connections, they
 spread over all your links.
 
 - **Good for:** Steam and game downloads, browsers, system updates, cloud uploads (Google Drive),
@@ -102,7 +106,7 @@ spread over all your links.
   under [Use it](#use-it).
 - **Works for every app**, TCP and UDP, IPv4 and IPv6. You do not set up a proxy.
 - **Smart:** faster links get more connections. A link with no internet gets none until it works again.
-- **Safe:** if net-merge crashes, your internet keeps working.
+- **Safe:** if netfuse crashes, your internet keeps working.
 - **Light:** about 0.18 CPU cores per 100 Mbit/s.
 
 ## Install
@@ -119,87 +123,40 @@ curl -fsSL https://raw.githubusercontent.com/GouthamSER/NetFuse/main/install.sh 
 irm https://raw.githubusercontent.com/GouthamSER/NetFuse/main/install.ps1 | iex
 ```
 
-Antivirus blocked it? Download [net-merge-setup.exe](https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-setup.exe)
+Antivirus blocked it? Download [netfuse-setup.exe](https://github.com/GouthamSER/NetFuse/releases/latest/download/netfuse-setup.exe)
 and double-click it instead.
 
-That's it: net-merge is installed and its icon appears in the menu bar or tray. On Linux the script
+That's it: netfuse is installed and its icon appears in the menu bar or tray. On Linux the script
 uses your package manager (apt, dnf, zypper, apk or pacman) and on macOS Homebrew when you have it, so
-net-merge updates with the rest of your system. To start it at sign-in, tick *Start at sign-in* in its menu.
+netfuse updates with the rest of your system. To start it at sign-in, tick *Start at sign-in* in its menu.
 
 **Android**: see [Android](#android) below.
 
-> **Want to choose the connection for each app?** [RoutEngine](https://routengine.net/?utm_source=net-merge&utm_medium=readme-callout) is the
-> upgraded commercial version of net-merge, for Windows, macOS and Linux. Pick an adapter per app, add a fallback, and set a speed
+> **Want to choose the connection for each app?** [RoutEngine](https://routengine.net/?utm_source=netfuse&utm_medium=readme-callout) is the
+> upgraded commercial version of netfuse, for Windows, macOS and Linux. Pick an adapter per app, add a fallback, and set a speed
 > limit or data cap per app. Free for personal use, Pro for work.
 
 <details>
 <summary><strong>Rather type the commands yourself?</strong> One block per system, each ready to paste.</summary>
 <br>
 
-**Homebrew** (macOS):
-
-```
-brew install net-merge/tap/net-merge && sudo "$(brew --prefix)/bin/net-merge" install && net-merge tray
-```
-
 **macOS without Homebrew**:
 
 ```
-curl -fsSL https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-macos-universal.tar.gz | tar -xz -C /tmp net-merge && sudo /tmp/net-merge install && net-merge tray
-```
-
-**Debian, Ubuntu, Linux Mint, Pop!_OS, Raspberry Pi OS** (apt):
-
-```
-curl -fsSL https://pkg.net-merge.org/apt/key.gpg | sudo tee /usr/share/keyrings/net-merge.gpg >/dev/null
-echo "deb [signed-by=/usr/share/keyrings/net-merge.gpg] https://pkg.net-merge.org/apt stable main" | sudo tee /etc/apt/sources.list.d/net-merge.list
-sudo apt update && sudo apt install -y net-merge
-```
-
-**Fedora, RHEL, Rocky, Alma** (dnf):
-
-```
-sudo curl -fsSL -o /etc/yum.repos.d/net-merge.repo https://pkg.net-merge.org/rpm/net-merge.repo && sudo dnf install -y net-merge
-```
-
-**openSUSE** (zypper):
-
-```
-sudo zypper addrepo https://pkg.net-merge.org/rpm/net-merge.repo && sudo zypper --gpg-auto-import-keys install -y net-merge
-```
-
-**Arch, Manjaro, EndeavourOS** (pacman):
-
-```
-curl -fsSL https://pkg.net-merge.org/apt/key.asc | sudo pacman-key --add - && sudo pacman-key --lsign-key 0168C7AB77721656904811AE904F61E7F4F1C2A1
-printf '\n[net-merge]\nSigLevel = Required\nServer = https://pkg.net-merge.org/arch/$arch\n' | sudo tee -a /etc/pacman.conf
-sudo pacman -Sy --noconfirm net-merge
-```
-
-**Alpine** (apk):
-
-```
-sudo wget -O /etc/apk/keys/net-merge.rsa.pub https://pkg.net-merge.org/apk/net-merge.rsa.pub
-echo https://pkg.net-merge.org/apk | sudo tee -a /etc/apk/repositories && sudo apk add net-merge
-```
-
-**Homebrew** (Linux):
-
-```
-brew install net-merge/tap/net-merge && sudo setcap cap_net_admin,cap_net_raw+ep "$(readlink -f "$(brew --prefix)/bin/net-merge")"
+curl -fsSL https://github.com/GouthamSER/NetFuse/releases/latest/download/netfuse-macos-universal.tar.gz | tar -xz -C /tmp netfuse && sudo /tmp/netfuse install && netfuse tray
 ```
 
 **Any other Linux** (any CPU):
 
 ```
-curl -fsSL https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-linux-$(uname -m).tar.gz | tar -xz -C /tmp net-merge && sudo install -m 755 /tmp/net-merge /usr/local/bin/ && sudo setcap cap_net_admin,cap_net_raw+ep /usr/local/bin/net-merge
+curl -fsSL https://github.com/GouthamSER/NetFuse/releases/latest/download/netfuse-linux-$(uname -m).tar.gz | tar -xz -C /tmp netfuse && sudo install -m 755 /tmp/netfuse /usr/local/bin/ && sudo setcap cap_net_admin,cap_net_raw+ep /usr/local/bin/netfuse
 ```
 
-**Windows by hand**: download [net-merge-setup.exe](https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-setup.exe)
+**Windows by hand**: download [netfuse-setup.exe](https://github.com/GouthamSER/NetFuse/releases/latest/download/netfuse-setup.exe)
 and run it. Windows may warn because the app is not signed yet: click *More info*, then *Run anyway*.
-There is also a [portable zip](https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-portable.zip).
+There is also a [portable zip](https://github.com/GouthamSER/NetFuse/releases/latest/download/netfuse-portable.zip).
 
-Then start it with `net-merge tray` (Linux, macOS) or from the Start menu (Windows).
+Then start it with `netfuse tray` (Linux, macOS) or from the Start menu (Windows).
 </details>
 
 <details>
@@ -208,12 +165,12 @@ Then start it with `net-merge tray` (Linux, macOS) or from the Start menu (Windo
 
 - **Which CPUs:** x86-64, ARM64 and Apple Silicon, ARMv7, ARMv6 (Raspberry Pi), x86 32-bit, RISC-V,
   PowerPC (ppc64le), s390x and LoongArch.
-- **No password prompts:** the Linux packages give net-merge the network rights it needs (`setcap`), and on
-  macOS `net-merge install` adds one rule so that only `net-merge tray` can run as root without a password.
+- **No password prompts:** the Linux packages give netfuse the network rights it needs (`setcap`), and on
+  macOS `netfuse install` adds one rule so that only `netfuse tray` can run as root without a password.
 - **Linux tray icon:** needs a desktop with StatusNotifierItem support: KDE, XFCE, Cinnamon, LXQt, Budgie,
   or GNOME with the *AppIndicator and KStatusNotifierItem Support* extension (Ubuntu already has it).
-- **Firewall:** if it blocks unknown traffic, trust the `net-merge` interface
-  (for example `firewall-cmd --zone=trusted --add-interface=net-merge`).
+- **Firewall:** if it blocks unknown traffic, trust the `netfuse` interface
+  (for example `firewall-cmd --zone=trusted --add-interface=netfuse`).
 - **Signed repositories:** apt, dnf, zypper and pacman use the key in
   [`packaging/apt-signing-key.asc`](packaging/apt-signing-key.asc), fingerprint
   `0168 C7AB 7772 1656 9048 11AE 904F 61E7 F4F1 C2A1`.
@@ -221,14 +178,14 @@ Then start it with `net-merge tray` (Linux, macOS) or from the Start menu (Windo
 
 ## Android
 
-net-merge for Android uses Wi-Fi and mobile data at the same time. No root, no account, no server. It is
+netfuse for Android uses Wi-Fi and mobile data at the same time. No root, no account, no server. It is
 new (beta).
 
 1. On your phone, download
    [net-merge-android.apk](https://github.com/net-merge/android/releases/latest/download/net-merge-android.apk).
 2. Open it and install it. If Android asks, allow your browser or file manager to install apps.
-3. Open **net-merge**, tap the power button and tap **OK** on the VPN prompt.
-4. Optional: add the **net-merge** tile to Quick Settings to turn it on and off with one tap.
+3. Open **netfuse**, tap the power button and tap **OK** on the VPN prompt.
+4. Optional: add the **netfuse** tile to Quick Settings to turn it on and off with one tap.
 
 It needs Android 8.0 or newer.
 
@@ -239,105 +196,63 @@ It needs Android 8.0 or newer.
 
 - **One connection stays on one network.** A Play Store download, a single browser download and one video
   mostly use one connection, so they don't get faster. We measured a 1 GB Play Store download: all of it went
-  over one connection. Splitting one connection over two networks needs a server in the middle, and net-merge
+  over one connection. Splitting one connection over two networks needs a server in the middle, and netfuse
   doesn't use one.
-- **Mobile data stays on** while net-merge runs, so keep an eye on your data plan.
-- **One VPN at a time:** Android lets only one VPN app run, so net-merge can't run next to another VPN.
+- **Mobile data stays on** while netfuse runs, so keep an eye on your data plan.
+- **One VPN at a time:** Android lets only one VPN app run, so netfuse can't run next to another VPN.
 - **Problems?** [Open an issue](https://github.com/GouthamSER/NetFuse/issues/new/choose) and pick *Android*.
   The code is in [net-merge/android](https://github.com/net-merge/android).
 
 ## Uninstall
 
-**macOS and Linux**: paste this into a terminal. It stops net-merge and removes it the way it was
+**macOS and Linux**: paste this into a terminal. It stops netfuse and removes it the way it was
 installed (Homebrew, apt, dnf, zypper, apk, pacman or the download), with its repository and key.
 
 ```
 curl -fsSL https://raw.githubusercontent.com/GouthamSER/NetFuse/main/install.sh | sh -s -- uninstall
 ```
 
-**Windows**: paste this into PowerShell, or use *Settings > Apps > Installed apps > net-merge > Uninstall*.
+**Windows**: paste this into PowerShell, or use *Settings > Apps > Installed apps > netfuse > Uninstall*.
 
 ```
-& "$env:ProgramFiles\NetFuse\net-merge.exe" quit; Start-Process "$env:ProgramFiles\NetFuse\unins000.exe" '/SILENT' -Verb RunAs -Wait
+& "$env:ProgramFiles\NetFuse\netfuse.exe" quit; Start-Process "$env:ProgramFiles\NetFuse\unins000.exe" '/SILENT' -Verb RunAs -Wait
 ```
 
-Your network goes back to normal as soon as net-merge stops: it removes its virtual adapter and routes
+Your network goes back to normal as soon as netfuse stops: it removes its virtual adapter and routes
 when it quits, and even after a crash.
 
 <details>
 <summary><strong>Rather type the commands yourself?</strong> One block per way you installed it.</summary>
 <br>
 
-Each block first stops the tray and turns off start at sign-in, then removes net-merge.
-
-**Homebrew** (macOS):
-
-```
-net-merge quit; net-merge autostart off; sudo net-merge uninstall; brew uninstall net-merge && brew untap net-merge/tap
-```
+Each block first stops the tray and turns off start at sign-in, then removes netfuse.
 
 **macOS without Homebrew**:
 
 ```
-net-merge quit; net-merge autostart off; sudo net-merge uninstall
-```
-
-**Debian, Ubuntu, Linux Mint, Pop!_OS, Raspberry Pi OS** (apt):
-
-```
-net-merge quit; net-merge autostart off; sudo apt remove -y net-merge && sudo rm -f /etc/apt/sources.list.d/net-merge.list /usr/share/keyrings/net-merge.gpg
-```
-
-**Fedora, RHEL, Rocky, Alma** (dnf):
-
-```
-net-merge quit; net-merge autostart off; sudo dnf remove -y net-merge && sudo rm -f /etc/yum.repos.d/net-merge.repo
-```
-
-**openSUSE** (zypper):
-
-```
-net-merge quit; net-merge autostart off; sudo zypper remove -y net-merge && sudo zypper removerepo net-merge
-```
-
-**Arch, Manjaro, EndeavourOS** (pacman):
-
-```
-net-merge quit; net-merge autostart off; sudo pacman -R --noconfirm net-merge && sudo sed -i '/^\[net-merge\]$/,/^Server = .*net-merge/d' /etc/pacman.conf && sudo pacman-key --delete 0168C7AB77721656904811AE904F61E7F4F1C2A1
-```
-
-**Alpine** (apk):
-
-```
-net-merge quit; net-merge autostart off; sudo apk del net-merge && sudo sed -i -e '\#pkg.net-merge.org/apk#d' -e '\#rohit267.github.io/net-merge/apk#d' /etc/apk/repositories && sudo rm -f /etc/apk/keys/net-merge.rsa.pub
-```
-
-**Homebrew** (Linux):
-
-```
-net-merge quit; net-merge autostart off; brew uninstall net-merge && brew untap net-merge/tap
+netfuse quit; netfuse autostart off; sudo netfuse uninstall
 ```
 
 **Any other Linux** (the download):
 
 ```
-net-merge quit; net-merge autostart off; sudo rm -f /usr/local/bin/net-merge
+netfuse quit; netfuse autostart off; sudo rm -f /usr/local/bin/netfuse
 ```
 
-**Windows portable zip**: run `net-merge.exe autostart off` in its folder, quit the tray, then delete the folder.
+**Windows portable zip**: run `netfuse.exe autostart off` in its folder, quit the tray, then delete the folder.
 
-**NixOS**: remove `programs.net-merge` (and the `net-merge` input) from your configuration and rebuild.
+**NixOS**: remove `programs.netfuse` (and the `netfuse` input) from your configuration and rebuild.
 </details>
 
 ### NixOS
 
 ```nix
 # flake.nix
-inputs.net-merge.url = "github:GouthamSER/NetFuse";
+inputs.netfuse.url = "github:GouthamSER/NetFuse";
 
 # configuration.nix (with `inputs` passed via specialArgs)
-imports = [ inputs.net-merge.nixosModules.default ];
-programs.net-merge = {
+imports = [ inputs.netfuse.nixosModules.default ];
+programs.netfuse = {
   enable = true;
   autostart = true;   # optional: start the tray in every graphical session
 };
@@ -347,8 +262,8 @@ To try it without installing: `sudo nix run github:GouthamSER/NetFuse -- run`.
 
 ## Add a second connection
 
-net-merge needs **two or more** real connections. Use Wi-Fi plus one of these: a phone (USB tethering or
-hotspot), an Ethernet cable, or a second Wi-Fi. Plug it in and net-merge adds it within a few seconds.
+netfuse needs **two or more** real connections. Use Wi-Fi plus one of these: a phone (USB tethering or
+hotspot), an Ethernet cable, or a second Wi-Fi. Plug it in and netfuse adds it within a few seconds.
 When you unplug it, its connections move to the others.
 
 **Windows and Linux:** plug the phone in and turn on *USB tethering* (Android) or *Personal Hotspot*
@@ -357,43 +272,43 @@ When you unplug it, its connections move to the others.
 **Mac with an iPhone** (nothing extra to install)
 1. Plug the iPhone in with a cable. Tap *Trust* on the iPhone if it asks.
 2. On the iPhone, open *Settings > Personal Hotspot* and turn on *Allow Others to Join*.
-3. An **iPhone USB** network appears on the Mac. net-merge adds it in a few seconds.
+3. An **iPhone USB** network appears on the Mac. netfuse adds it in a few seconds.
 
 **Mac with an Android phone** (needs the app **TetherKit**)
 
 macOS cannot use Android USB tethering by itself. The app **TetherKit** adds that support.
 1. Install and open TetherKit.
 2. Plug the phone in and turn on *USB tethering* in the phone's settings.
-3. Click **Apply** in TetherKit. net-merge adds the new network in a few seconds.
+3. Click **Apply** in TetherKit. netfuse adds the new network in a few seconds.
 
-> **Start net-merge first, then connect the Android phone.** macOS drops the TetherKit connection each
-> time net-merge starts or quits. Pausing and resuming is safe: net-merge keeps its virtual adapter while
+> **Start netfuse first, then connect the Android phone.** macOS drops the TetherKit connection each
+> time netfuse starts or quits. Pausing and resuming is safe: netfuse keeps its virtual adapter while
 > paused. If the phone link disappears, click **Apply** in TetherKit again. The iPhone is not affected.
 
-A phone uses its mobile data, so part of your traffic goes through it while net-merge runs. Quit
-net-merge when you do not want that.
+A phone uses its mobile data, so part of your traffic goes through it while netfuse runs. Quit
+netfuse when you do not want that.
 
 ## Use it
 
-1. Start net-merge. A tray icon appears (menu bar on Mac).
+1. Start netfuse. A tray icon appears (menu bar on Mac).
 2. The icon is **green** when it is merging and **grey** when it is paused.
 3. **It pauses by itself** when fewer than two connections have internet, because there is nothing to
    merge, and the menu says *Paused: one connection*. It **starts again by itself** when a second
    connection works. If you pause or start it yourself, that choice wins: it will not start again after
    you paused it. Untick *Pause when there is only one connection* in the menu to switch this off, or run
-   `net-merge tray -auto-pause=false`.
+   `netfuse tray -auto-pause=false`.
 4. **Hover** the icon to see the speed of each connection and the total.
 5. **Right-click** the icon (on Mac, click it) to open the menu. It shows each connection's speed, how
-   many connections net-merge gave it, and the buttons *Pause merging* / *Start merging* and *Quit*. The
+   many connections netfuse gave it, and the buttons *Pause merging* / *Start merging* and *Quit*. The
    line above *Quit* is the version you are running, like `v0.3.3`. It reads the newest release number
    from GitHub (at start, and again every 6 hours) and turns into *Update to v0.3.4* if there is one;
    click it to open the release page. Click a connection to cap it at 1, 2, 5, 10, 20, 50 or 100 Mbit/s
-   (or *Unlimited*). For any other speed, from a terminal: `net-merge limit "Ethernet 2" 25` (Mbit/s; 0 or
-   `unlimited` removes the cap), and `net-merge limit` lists what is set. The cap covers its downloads and
-   uploads and is remembered after a restart. Only traffic net-merge relays is capped: an app bound directly
+   (or *Unlimited*). For any other speed, from a terminal: `netfuse limit "Ethernet 2" 25` (Mbit/s; 0 or
+   `unlimited` removes the cap), and `netfuse limit` lists what is set. The cap covers its downloads and
+   uploads and is remembered after a restart. Only traffic netfuse relays is capped: an app bound directly
    to an adapter (for example qBittorrent on a fixed interface) ignores it.
 6. To start it at sign-in: tick *Start at sign-in* in the menu (or the box in the Windows installer, or run
-   `net-merge autostart on`). On a Mac this needs `sudo net-merge install` once.
+   `netfuse autostart on`). On a Mac this needs `sudo netfuse install` once.
 
 Tips:
 - Torrent clients already use every connection. Leave qBittorrent's network interface on *Any interface*.
@@ -408,7 +323,7 @@ Tips:
   sites do.
 - Leave *Use all adapters (IPv6 only if every adapter has it)* ticked. Untick it only if you must reach a
   site that only has IPv6. If you started with `-ipv6 off`, the box is greyed out and IPv6 stays off.
-- `net-merge list` shows which connections are used and why others are skipped. `net-merge status`
+- `netfuse list` shows which connections are used and why others are skipped. `netfuse status`
   shows live numbers.
 
 ## Troubleshooting
@@ -422,7 +337,7 @@ router plus a phone on mobile data works. Wi-Fi and Ethernet plugged into the **
 share one internet line, so the total stays the same.
 
 Also remember that one connection always uses one link. Many parallel connections (Steam, browsers,
-download managers) are what speed up. Run `net-merge status` to see how many connections each link carries.
+download managers) are what speed up. Run `netfuse status` to see how many connections each link carries.
 </details>
 
 <details>
@@ -430,34 +345,19 @@ download managers) are what speed up. Run `net-merge status` to see how many con
 <br>
 
 A VPN app on your computer (ProtonVPN, NordVPN and others) sends all your internet through itself.
-net-merge then has nothing to share, so nothing gets faster. Using the VPN on only one link is not
+netfuse then has nothing to share, so nothing gets faster. Using the VPN on only one link is not
 safe either: anything sent over the other link skips the VPN.
 
 Fix: set up the VPN on your routers instead, and turn the VPN app off on the computer. Most VPN
-providers have a guide for routers. net-merge then works as normal, and all your traffic still goes
+providers have a guide for routers. netfuse then works as normal, and all your traffic still goes
 through the VPN.
-</details>
-
-<details>
-<summary><strong>Linux: the update fails with "404 Not Found" for rohit267.github.io</strong></summary>
-<br>
-
-The package repositories moved to `pkg.net-merge.org`. If you set them up before 28 October 2026 and have
-not updated net-merge since, your system still uses the old address, which is gone. Point it at the new one:
-
-```sh
-sudo sed -i 's#https://rohit267.github.io/net-merge#https://pkg.net-merge.org#g' $(ls /etc/apt/sources.list.d/net-merge.list /etc/yum.repos.d/net-merge.repo /etc/zypp/repos.d/net-merge.repo /etc/apk/repositories /etc/pacman.conf 2>/dev/null)
-```
-
-Then update as normal (`sudo apt update`, `sudo dnf upgrade`, `sudo zypper refresh`, `sudo apk update` or
-`sudo pacman -Sy`).
 </details>
 
 <details>
 <summary><strong>A connection does not show up</strong></summary>
 <br>
 
-Run `net-merge list`. It shows which connections are used and why the others are skipped, for example
+Run `netfuse list`. It shows which connections are used and why the others are skipped, for example
 "no default gateway" (the link has no internet yet).
 
 - **iPhone on a Mac:** plug it in, tap *Trust*, and turn on *Settings > Personal Hotspot > Allow Others to
@@ -472,8 +372,8 @@ Run `net-merge list`. It shows which connections are used and why the others are
 <summary><strong>The Android connection disappears on a Mac</strong></summary>
 <br>
 
-macOS drops the TetherKit connection each time net-merge starts or quits (pausing and resuming is safe).
-Start net-merge first, then connect the phone. If it vanishes, click **Apply** in TetherKit again.
+macOS drops the TetherKit connection each time netfuse starts or quits (pausing and resuming is safe).
+Start netfuse first, then connect the phone. If it vanishes, click **Apply** in TetherKit again.
 </details>
 
 <details>
@@ -486,10 +386,10 @@ go to *Computer Configuration > Administrative Templates > Network > Windows Con
 </details>
 
 <details>
-<summary><strong>macOS says it cannot open net-merge, or Windows says "protected your PC"</strong></summary>
+<summary><strong>macOS says it cannot open netfuse, or Windows says "protected your PC"</strong></summary>
 <br>
 
-The apps are not code-signed yet. On macOS run `xattr -d com.apple.quarantine net-merge`. On Windows click
+The apps are not code-signed yet. On macOS run `xattr -d com.apple.quarantine netfuse`. On Windows click
 *More info*, then *Run anyway*.
 </details>
 
@@ -497,7 +397,7 @@ The apps are not code-signed yet. On macOS run `xattr -d com.apple.quarantine ne
 <summary><strong>The menu says "Paused: one connection"</strong></summary>
 <br>
 
-net-merge only has something to do with two or more connections that have internet, so it waits. Plug
+netfuse only has something to do with two or more connections that have internet, so it waits. Plug
 in or connect the second one (see *Add a second connection*) and it starts by itself after a few seconds.
 To merge anyway, choose *Start merging* (it then stays on until a second connection has come and gone), or
 untick *Pause when there is only one connection*.
@@ -521,44 +421,44 @@ and KStatusNotifierItem Support* extension).
 <summary><strong>A site asks me to log in again</strong></summary>
 <br>
 
-net-merge may use a different IP for each connection, and some sites tie your login to one IP. That is a
+netfuse may use a different IP for each connection, and some sites tie your login to one IP. That is a
 limit of splitting connections over several links.
 </details>
 
 ## Commands
 
 ```
-net-merge tray            tray icon (the normal way to run it)
-net-merge on | off        start / pause merging in the running tray
-net-merge quit            pause and close the tray
-net-merge status | list   live numbers / which connections are used
-net-merge autostart on|off|status
-net-merge socks           plain SOCKS5 proxy on 127.0.0.1:1080 (no admin, per app)
-net-merge cleanup         remove leftover routes after a crash
-net-merge install         macOS only: `sudo net-merge install` (see above)
+netfuse tray            tray icon (the normal way to run it)
+netfuse on | off        start / pause merging in the running tray
+netfuse quit            pause and close the tray
+netfuse status | list   live numbers / which connections are used
+netfuse autostart on|off|status
+netfuse socks           plain SOCKS5 proxy on 127.0.0.1:1080 (no admin, per app)
+netfuse cleanup         remove leftover routes after a crash
+netfuse install         macOS only: `sudo netfuse install` (see above)
 ```
 
 More flags and details are in [docs/DEVELOPING.md](docs/DEVELOPING.md).
 
 ## Want to choose the connection for each app?
 
-[RoutEngine](https://routengine.net/?utm_source=net-merge&utm_medium=readme) is the upgraded version of net-merge, by the same developer. Run Steam over both connections, your browser over Ethernet with Wi-Fi as a backup, and another app over Wi-Fi alone. Set a speed limit or a data cap per app. For Windows, macOS and Linux. Free for personal use, Pro for work.
+[RoutEngine](https://routengine.net/?utm_source=netfuse&utm_medium=readme) is the upgraded version of netfuse, by the same developer. Run Steam over both connections, your browser over Ethernet with Wi-Fi as a backup, and another app over Wi-Fi alone. Set a speed limit or a data cap per app. For Windows, macOS and Linux. Free for personal use, Pro for work.
 
-<a href="https://routengine.net/?utm_source=net-merge&utm_medium=readme-screenshot">
+<a href="https://routengine.net/?utm_source=netfuse&utm_medium=readme-screenshot">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/routengine-overview.png">
     <img src="docs/routengine-overview-light.png" width="100%" alt="RoutEngine with WiFi and Ethernet online and three apps, each routed its own way: Steam over both, Brave over Ethernet with a WiFi backup and a data cap, curl over WiFi">
   </picture>
 </a>
 
-**[Get RoutEngine](https://routengine.net/?utm_source=net-merge&utm_medium=readme)**
+**[Get RoutEngine](https://routengine.net/?utm_source=netfuse&utm_medium=readme)**
 
-Building a college project? [DormHost](https://dormhost.dev/?utm_source=net-merge&utm_medium=readme), also by the same developer, puts it online: Node.js, Python or Docker with a database, 30 days free.
+Building a college project? [DormHost](https://dormhost.dev/?utm_source=netfuse&utm_medium=readme), also by the same developer, puts it online: Node.js, Python or Docker with a database, 30 days free.
 
 ## Good to know
 
-- Needs admin (Windows), `CAP_NET_ADMIN` (Linux) or `sudo net-merge install` once (macOS).
-- Some sites tie your login to one IP. net-merge may use a different IP for each connection, so such a
+- Needs admin (Windows), `CAP_NET_ADMIN` (Linux) or `sudo netfuse install` once (macOS).
+- Some sites tie your login to one IP. netfuse may use a different IP for each connection, so such a
   site can ask you to log in again.
 - If your connections differ in IPv6 support, sites that only have IPv6 are not reachable while the box
   above is ticked.
@@ -579,4 +479,4 @@ Building a college project? [DormHost](https://dormhost.dev/?utm_source=net-merg
 
 ## Support
 
-net-merge is free. If it saves you time, you can support the original developer: [buy him a coffee](https://buymeacoffee.com/rohit267) or [donate with PayPal](https://paypal.me/champdev). Thank you!
+netfuse is free. If it saves you time, you can support the original developer: [buy him a coffee](https://buymeacoffee.com/rohit267) or [donate with PayPal](https://paypal.me/champdev). Thank you!

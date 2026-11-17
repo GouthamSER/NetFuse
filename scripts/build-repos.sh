@@ -29,13 +29,13 @@ for arch in $archs; do
     gzip -9kf "$d/Packages"
 done
 apt-ftparchive \
-    -o APT::FTPArchive::Release::Origin=net-merge \
-    -o APT::FTPArchive::Release::Label=net-merge \
+    -o APT::FTPArchive::Release::Origin=netfuse \
+    -o APT::FTPArchive::Release::Label=netfuse \
     -o APT::FTPArchive::Release::Suite=stable \
     -o APT::FTPArchive::Release::Codename=stable \
     -o APT::FTPArchive::Release::Architectures="$archs" \
     -o APT::FTPArchive::Release::Components=main \
-    -o APT::FTPArchive::Release::Description="net-merge: use all your network adapters at once" \
+    -o APT::FTPArchive::Release::Description="netfuse: use all your network adapters at once" \
     release dists/stable > dists/stable/Release
 sign --clearsign -o dists/stable/InRelease dists/stable/Release
 sign --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
@@ -47,9 +47,9 @@ cd "$OUT/rpm"
 createrepo_c --quiet .
 sign --armor --detach-sign -o repodata/repomd.xml.asc repodata/repomd.xml
 gpg --armor --export "$KEY" > key.asc
-cat > net-merge.repo <<REPO
-[net-merge]
-name=net-merge
+cat > netfuse.repo <<REPO
+[netfuse]
+name=netfuse
 baseurl=$BASE/rpm
 enabled=1
 gpgcheck=0
@@ -62,35 +62,35 @@ cat > "$OUT/index.html" <<HTML
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>net-merge packages</title>
+<title>netfuse packages</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}pre{background:#f3f4f6;padding:.8rem;overflow:auto;border-radius:6px}@media(prefers-color-scheme:dark){body{background:#0b1220;color:#e5e7eb}pre{background:#111827}a{color:#4ade80}}</style>
-<h1>net-merge packages</h1>
-<p>Use all your internet connections at once. <a href="https://github.com/net-merge/net-merge">Project on GitHub</a>.
+<h1>netfuse packages</h1>
+<p>Use all your internet connections at once. <a href="https://github.com/GouthamSER/NetFuse">Project on GitHub</a>.
 Signing key fingerprint: <code>$KEY</code>.</p>
 <h2>Any Linux or macOS: one line</h2>
-<pre>curl -fsSL https://raw.githubusercontent.com/net-merge/net-merge/main/install.sh | sh</pre>
+<pre>curl -fsSL https://raw.githubusercontent.com/GouthamSER/NetFuse/main/install.sh | sh</pre>
 <p>It uses your package manager when it can. Or set it up by hand:</p>
 <h2>Debian, Ubuntu, Mint, Pop!_OS, Raspberry Pi OS</h2>
-<pre>curl -fsSL $BASE/apt/key.gpg | sudo tee /usr/share/keyrings/net-merge.gpg &gt;/dev/null
-echo "deb [signed-by=/usr/share/keyrings/net-merge.gpg] $BASE/apt stable main" | sudo tee /etc/apt/sources.list.d/net-merge.list
-sudo apt update &amp;&amp; sudo apt install net-merge</pre>
+<pre>curl -fsSL $BASE/apt/key.gpg | sudo tee /usr/share/keyrings/netfuse.gpg &gt;/dev/null
+echo "deb [signed-by=/usr/share/keyrings/netfuse.gpg] $BASE/apt stable main" | sudo tee /etc/apt/sources.list.d/netfuse.list
+sudo apt update &amp;&amp; sudo apt install netfuse</pre>
 <h2>Fedora, RHEL, Rocky, Alma</h2>
-<pre>sudo curl -fsSL -o /etc/yum.repos.d/net-merge.repo $BASE/rpm/net-merge.repo
-sudo dnf install net-merge</pre>
+<pre>sudo curl -fsSL -o /etc/yum.repos.d/netfuse.repo $BASE/rpm/netfuse.repo
+sudo dnf install netfuse</pre>
 <h2>openSUSE</h2>
-<pre>sudo zypper addrepo $BASE/rpm/net-merge.repo
+<pre>sudo zypper addrepo $BASE/rpm/netfuse.repo
 sudo zypper --gpg-auto-import-keys refresh
-sudo zypper install net-merge</pre>
+sudo zypper install netfuse</pre>
 <h2>Arch, Manjaro, EndeavourOS</h2>
 <pre>curl -fsSL $BASE/apt/key.asc | sudo pacman-key --add -
 sudo pacman-key --lsign-key $KEY
-printf '\n[net-merge]\nSigLevel = Required\nServer = $BASE/arch/\$arch\n' | sudo tee -a /etc/pacman.conf
-sudo pacman -Sy net-merge</pre>
+printf '\n[netfuse]\nSigLevel = Required\nServer = $BASE/arch/\$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Sy netfuse</pre>
 <h2>Alpine</h2>
-<pre>sudo wget -O /etc/apk/keys/net-merge.rsa.pub $BASE/apk/net-merge.rsa.pub
+<pre>sudo wget -O /etc/apk/keys/netfuse.rsa.pub $BASE/apk/netfuse.rsa.pub
 echo $BASE/apk | sudo tee -a /etc/apk/repositories
-sudo apk add net-merge</pre>
-<p>Everything else: the <code>.tar.gz</code> for your CPU on the <a href="https://github.com/net-merge/net-merge/releases/latest">releases page</a>.</p>
+sudo apk add netfuse</pre>
+<p>Everything else: the <code>.tar.gz</code> for your CPU on the <a href="https://github.com/GouthamSER/NetFuse/releases/latest">releases page</a>.</p>
 HTML
 touch "$OUT/.nojekyll"
 echo "built apt and dnf repositories in $OUT"

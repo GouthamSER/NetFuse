@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"testing"
 	"time"
 )
@@ -66,7 +67,7 @@ func TestLimitsSurviveARebootOnMacOS(t *testing.T) {
 	}{
 		{"darwin", macStateDir, macLimitsDir},
 		{"linux", macStateDir, macStateDir},
-		{"windows", `C:\Users\me\AppData\Local\net-merge`, `C:\Users\me\AppData\Local\net-merge`},
+		{"windows", `C:\Users\me\AppData\Local\netfuse`, `C:\Users\me\AppData\Local\netfuse`},
 		{"darwin", "/tmp/somewhere-else", "/tmp/somewhere-else"}, // a custom -state-dir is left alone
 	} {
 		got := limitsDirFor(c.goos, c.stateDir)
@@ -79,7 +80,7 @@ func TestLimitsSurviveARebootOnMacOS(t *testing.T) {
 	}
 }
 
-// `net-merge limit` reads limits.json every 50 ms while it waits for the running instance to save
+// `netfuse limit` reads limits.json every 50 ms while it waits for the running instance to save
 // the new cap. On Windows a rename over a file someone has open fails ("Access is denied"), so a
 // save that lands during one of those reads has to wait for it instead of failing.
 func TestSaveLimitsWhileTheFileIsOpen(t *testing.T) {
@@ -101,5 +102,32 @@ func TestSaveLimitsWhileTheFileIsOpen(t *testing.T) {
 	}
 	if got["Wi-Fi"] != 10 {
 		t.Fatalf("got %v, want the new cap saved", got)
+	}
+}
+
+// An upgrade from net-merge must keep finding its saved limits; a fresh install uses the new folder.
+func TestDefaultDirKeepsTheOldFolder(t *testing.T) {
+	base := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", base)
+	t.Setenv("LocalAppData", base)
+	t.Setenv("HOME", base)
+	if runtime.GOOS == "darwin" {
+		t.Skip("macOS uses a fixed path")
+	}
+	if got, want := DefaultDir(), filepath.Join(base, "netfuse"); got != want {
+		t.Fatalf("fresh install: %q, want %q", got, want)
+	}
+	old := filepath.Join(base, "net-merge")
+	if err := os.Mkdir(old, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got := DefaultDir(); got != old {
+		t.Fatalf("upgrade: %q, want the old folder %q", got, old)
+	}
+	if err := os.Mkdir(filepath.Join(base, "netfuse"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := DefaultDir(), filepath.Join(base, "netfuse"); got != want {
+		t.Fatalf("both exist: %q, want %q", got, want)
 	}
 }

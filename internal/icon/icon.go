@@ -58,11 +58,29 @@ var segments = func() [][4]float64 {
 	return segs
 }()
 
+// State is what the tray icon shows: merging, switched off, or paused by itself (waiting for a second
+// connection), which is the grey logo with an amber pause badge.
+type State int
+
+const (
+	Off State = iota
+	On
+	Paused
+)
+
 // Render draws the logo at n x n pixels. on is the colour version (system-wide mode on), off a grey one.
 func Render(on bool, n int) *image.NRGBA {
+	if on {
+		return RenderState(On, n)
+	}
+	return RenderState(Off, n)
+}
+
+// RenderState draws the logo for one tray state at n x n pixels.
+func RenderState(st State, n int) *image.NRGBA {
 	bgA, bgB := rgb{15, 23, 42}, rgb{30, 58, 138}
 	lineA, lineB := rgb{34, 211, 238}, rgb{163, 230, 53}
-	if !on {
+	if st != On {
 		bgA, bgB = rgb{63, 63, 70}, rgb{82, 82, 91}
 		lineA, lineB = rgb{212, 212, 216}, rgb{244, 244, 245}
 	}
@@ -94,6 +112,18 @@ func Render(on bool, n int) *image.NRGBA {
 			}
 			col = mix(col, lineA, dot)
 			col = mix(col, lineB, clamp01(triCover(px, py, aa)))
+			if st == Paused {
+				// amber badge in the bottom-right corner with two white pause bars
+				const cx, cy, r = 392.0, 392.0, 112.0
+				ring := clamp01((r+14-math.Hypot(px-cx, py-cy))/aa + 0.5) // dark rim so it stands out
+				col = mix(col, rgb{15, 23, 42}, ring)
+				col = mix(col, rgb{245, 158, 11}, clamp01((r-math.Hypot(px-cx, py-cy))/aa+0.5))
+				bars := 0.0
+				for _, bx := range [2]float64{cx - 38, cx + 14} {
+					bars = math.Max(bars, boxCover(px, py, bx, cy-48, bx+24, cy+48, aa))
+				}
+				col = mix(col, rgb{255, 255, 255}, bars)
+			}
 			img.SetNRGBA(x, y, color.NRGBA{uint8(col.r + 0.5), uint8(col.g + 0.5), uint8(col.b + 0.5), uint8(bgCov*255 + 0.5)})
 		}
 	}
@@ -102,17 +132,33 @@ func Render(on bool, n int) *image.NRGBA {
 
 // PNG is the tray icon as a PNG.
 func PNG(on bool) []byte {
+	if on {
+		return PNGState(On)
+	}
+	return PNGState(Off)
+}
+
+// PNGState is the tray icon of one state as a PNG.
+func PNGState(st State) []byte {
 	var b bytes.Buffer
-	png.Encode(&b, Render(on, size))
+	png.Encode(&b, RenderState(st, size))
 	return b.Bytes()
 }
 
 // ICO packs the logo at several sizes into an .ico. The entries are plain bitmaps (not PNG-compressed),
 // the form every Windows tool, including the Inno Setup compiler, accepts as an icon file.
 func ICO(on bool) []byte {
+	if on {
+		return ICOState(On)
+	}
+	return ICOState(Off)
+}
+
+// ICOState is ICO for one tray state.
+func ICOState(st State) []byte {
 	entries := make([][]byte, len(icoSizes))
 	for i, n := range icoSizes {
-		entries[i] = dib(Render(on, n), n)
+		entries[i] = dib(RenderState(st, n), n)
 	}
 	var ico bytes.Buffer
 	binary.Write(&ico, binary.LittleEndian, [3]uint16{0, 1, uint16(len(icoSizes))}) // reserved, type=icon, count
@@ -176,6 +222,18 @@ func triCover(px, py, aa float64) float64 {
 		l := math.Hypot(ex, ey)
 		// the points are listed clockwise, so the outward normal is (ey, -ex)
 		d = math.Max(d, ((px-a[0])*ey-(py-a[1])*ex)/l)
+	}
+	return clamp01(0.5 - d/aa)
+}
+
+// boxCover is how much of the pixel lies inside the rectangle (x0,y0)-(x1,y1).
+func boxCover(px, py, x0, y0, x1, y1, aa float64) float64 {
+	dx := math.Max(math.Max(x0-px, px-x1), 0)
+	dy := math.Max(math.Max(y0-py, py-y1), 0)
+	inside := math.Min(math.Min(px-x0, x1-px), math.Min(py-y0, y1-py))
+	d := math.Hypot(dx, dy)
+	if d == 0 {
+		d = -inside
 	}
 	return clamp01(0.5 - d/aa)
 }

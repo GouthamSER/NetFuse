@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"net-merge/internal/nics"
+	"netfuse/internal/nics"
 )
 
 // An adapter that is unplugged and plugged back in keeps its name but can get a new interface index.

@@ -38,3 +38,23 @@ func TestICOLayout(t *testing.T) {
 		}
 	}
 }
+
+func TestStatesDiffer(t *testing.T) {
+	off, on, paused := RenderState(Off, 64), RenderState(On, 64), RenderState(Paused, 64)
+	if bytes.Equal(off.Pix, on.Pix) || bytes.Equal(off.Pix, paused.Pix) || bytes.Equal(on.Pix, paused.Pix) {
+		t.Fatal("tray states must look different")
+	}
+	// the badge sits bottom-right and is amber
+	c := paused.NRGBAAt(49, 49)
+	if !(c.R > 200 && c.G > 120 && c.B < 80) {
+		t.Fatalf("badge pixel not amber: %v", c)
+	}
+	for _, st := range []State{Off, On, Paused} {
+		if _, err := png.Decode(bytes.NewReader(PNGState(st))); err != nil {
+			t.Fatal(err)
+		}
+		if len(ICOState(st)) < 100 {
+			t.Fatal("ico too small")
+		}
+	}
+}

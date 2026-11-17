@@ -1,4 +1,4 @@
-module net-merge
+module netfuse
 
 go 1.27
 

@@ -12,7 +12,13 @@ First NetFuse release: bug-fixed edition of net-merge 0.3.7 by Goutham Josh. Ori
 ### Changed
 - **NetFuse name and new logo.** The installer, Start menu and desktop shortcuts, setup icon, file properties of
   the exes, tray icon and tooltip, Linux menu entry and the README show the new name and logo. The tray icon
-  and the `.ico` are drawn at 16, 32, 48 and 64 px. Commands and file names stay `net-merge`.
+  and the `.ico` are drawn at 16, 32, 48 and 64 px.
+- **Full rename to `netfuse`** (command, exes, packages, state folder). Linux and macOS keep a `net-merge`
+  command that points to `netfuse`, the packages replace `net-merge`, and an existing `net-merge` state folder
+  is still used. The Windows installer removes the old files and the old autostart task (turn autostart on again).
+- **Tray icon shows the state.** Grey when off, colour when merging, grey with an amber pause badge when
+  auto-pause is waiting for a second connection.
+- **Installer wizard images** with the NetFuse logo.
 - The update check, `install.sh` and `install.ps1` now use `GouthamSER/NetFuse`.
 
 ### Fixed

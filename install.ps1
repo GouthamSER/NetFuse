@@ -9,8 +9,8 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # the progress bar makes downloads very slow in Windows PowerShell
 
-$url = 'https://github.com/GouthamSER/NetFuse/releases/latest/download/net-merge-setup.exe'
-$setup = Join-Path $env:USERPROFILE 'Downloads\net-merge-setup.exe'
+$url = 'https://github.com/GouthamSER/NetFuse/releases/latest/download/netfuse-setup.exe'
+$setup = Join-Path $env:USERPROFILE 'Downloads\netfuse-setup.exe'
 Write-Host "==> Downloading NetFuse to $setup"
 New-Item -ItemType Directory -Force (Split-Path $setup) | Out-Null
 Invoke-WebRequest $url -OutFile $setup -UseBasicParsing
@@ -18,13 +18,13 @@ Write-Host '==> Installing (approve the admin prompt)'
 $p = Start-Process $setup -ArgumentList '/SILENT', '/NORESTART' -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "the installer failed (exit code $($p.ExitCode))" }
 
-# New installs go to NetFuse; an older net-merge install is upgraded in place, so it may still be there
+# New installs go to NetFuse; an older netfuse install is upgraded in place, so it may still be there
 $dir = Join-Path $env:ProgramFiles 'NetFuse'
-if (-not (Test-Path (Join-Path $dir 'net-merge.exe'))) { $dir = Join-Path $env:ProgramFiles 'net-merge' }
-Write-Host "==> Installed $(& (Join-Path $dir 'net-merge.exe') version)"
+if (-not (Test-Path (Join-Path $dir 'netfuse.exe'))) { $dir = Join-Path $env:ProgramFiles 'netfuse' }
+Write-Host "==> Installed $(& (Join-Path $dir 'netfuse.exe') version)"
 if ($env:NET_MERGE_NO_START -eq '1') {
     Write-Host '==> Start it from the Start menu: NetFuse'
 } else {
-    Start-Process (Join-Path $dir 'net-merge-tray.exe')
+    Start-Process (Join-Path $dir 'netfuse-tray.exe')
     Write-Host '==> Started: the icon is in the tray (maybe behind the ^ arrow next to the clock)'
 }
