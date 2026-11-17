@@ -8,8 +8,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: net-merge version
-      description: Run `net-merge version`, or look at the line above *Quit* in the tray menu. On Android, the version is in Settings, Apps, net-merge.
+      label: netfuse version
+      description: Run `netfuse version`, or look at the line above *Quit* in the tray menu. On Android, the version is in Settings, Apps, netfuse.
       placeholder: "0.3.4"
     validations:
       required: true
@@ -39,7 +39,7 @@ body:
       label: How did you install it?
       options:
         - Install script
-        - net-merge-setup.exe
+        - netfuse-setup.exe
         - winget
         - Homebrew
         - Linux package (apt, dnf, zypper, apk, pacman)
@@ -59,7 +59,7 @@ body:
   - type: textarea
     id: list
     attributes:
-      label: Output of `net-merge list`
+      label: Output of `netfuse list`
       render: text
     validations:
       required: true
@@ -75,17 +75,17 @@ body:
     attributes:
       label: Log
       description: |
-        The last 30 lines of the log file. If you started net-merge from a terminal, copy what the terminal shows instead.
-        - Windows: press Win+R, paste `%LOCALAPPDATA%\net-merge\net-merge.log` and press Enter
-        - macOS: `/var/run/net-merge/net-merge.log`
-        - Linux: `~/.cache/net-merge/net-merge.log`
+        The last 30 lines of the log file. If you started netfuse from a terminal, copy what the terminal shows instead.
+        - Windows: press Win+R, paste `%LOCALAPPDATA%\netfuse\netfuse.log` and press Enter
+        - macOS: `/var/run/netfuse/netfuse.log`
+        - Linux: `~/.cache/netfuse/netfuse.log`
       render: text
     validations:
       required: true
   - type: textarea
     id: status
     attributes:
-      label: Output of `net-merge status` (while it is on)
+      label: Output of `netfuse status` (while it is on)
       render: text
   - type: checkboxes
     id: checks

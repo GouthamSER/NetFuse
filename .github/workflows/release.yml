@@ -33,7 +33,7 @@ jobs:
         run: |
           $tag = '${{ github.ref_name }}'
           $title = 'NetFuse ' + $tag.TrimStart('v')
-          $files = Get-ChildItem dist/net-merge-setup-*.exe, dist/net-merge-*-portable.zip
+          $files = Get-ChildItem dist/netfuse-setup-*.exe, dist/netfuse-*-portable.zip
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {   # release already created by hand: refresh files and notes
             gh release upload $tag $files --clobber
@@ -65,7 +65,7 @@ jobs:
         run: gh release upload '${{ github.ref_name }}' dist/* --clobber
 
   # Rebuilds the signed apt, dnf/zypper, Alpine and Arch repositories from the packages of the last
-  # two releases and publishes them on GitHub Pages: sudo apt install net-merge, dnf, zypper, apk,
+  # two releases and publishes them on GitHub Pages: sudo apt install netfuse, dnf, zypper, apk,
   # pacman. Needs the secrets APT_GPG_PRIVATE_KEY (armored private signing key) and
   # APK_RSA_PRIVATE_KEY (PEM), and Pages set to "GitHub Actions".
   # Off by default (needs the signing secrets above): set the repository variable PUBLISH_REPOS to true.
@@ -93,10 +93,10 @@ jobs:
           test -n "$APK_RSA_PRIVATE_KEY" || { echo "secret APK_RSA_PRIVATE_KEY is not set"; exit 1; }
           echo "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
           echo "GPG_KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')" >> "$GITHUB_ENV"
-          # apk finds the key by file name, so it must be called net-merge.rsa
-          echo "$APK_RSA_PRIVATE_KEY" > "$RUNNER_TEMP/net-merge.rsa"
-          openssl rsa -in "$RUNNER_TEMP/net-merge.rsa" -pubout -out "$RUNNER_TEMP/net-merge.rsa.pub"
-          echo "APK_KEY=$RUNNER_TEMP/net-merge.rsa" >> "$GITHUB_ENV"
+          # apk finds the key by file name, so it must be called netfuse.rsa
+          echo "$APK_RSA_PRIVATE_KEY" > "$RUNNER_TEMP/netfuse.rsa"
+          openssl rsa -in "$RUNNER_TEMP/netfuse.rsa" -pubout -out "$RUNNER_TEMP/netfuse.rsa.pub"
+          echo "APK_KEY=$RUNNER_TEMP/netfuse.rsa" >> "$GITHUB_ENV"
       - name: Collect the packages of the last two releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -109,7 +109,7 @@ jobs:
           ls pkgs | wc -l
       - name: Build the repositories
         env:
-          # pkg.net-merge.org passes requests through to this Pages site (net-merge/website, pkg.ts)
+          # pkg.net-merge.org passes requests through to this Pages site (netfuse/website, pkg.ts)
           REPO_BASE_URL: https://pkg.net-merge.org
         run: |
           bash scripts/build-repos.sh pkgs site
@@ -143,13 +143,13 @@ jobs:
         run: |
           v='${{ github.ref_name }}'; v=${v#v}
           for arch in arm64 amd64; do
-            CGO_ENABLED=1 GOARCH=$arch go build -ldflags "-s -w -X main.version=$v" -o net-merge-$arch ./cmd/net-merge
+            CGO_ENABLED=1 GOARCH=$arch go build -ldflags "-s -w -X main.version=$v" -o netfuse-$arch ./cmd/netfuse
           done
-          lipo -create -output net-merge net-merge-arm64 net-merge-amd64
-          codesign --force --sign - net-merge   # ad-hoc: lipo invalidates the per-arch signatures
+          lipo -create -output netfuse netfuse-arm64 netfuse-amd64
+          codesign --force --sign - netfuse   # ad-hoc: lipo invalidates the per-arch signatures
           mkdir dist
-          tar -czf dist/net-merge-$v-macos-universal.tar.gz net-merge LICENSE THIRD-PARTY-NOTICES.md
+          tar -czf dist/netfuse-$v-macos-universal.tar.gz netfuse LICENSE THIRD-PARTY-NOTICES.md
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload '${{ github.ref_name }}' dist/net-merge-*-macos-universal.tar.gz --clobber
+        run: gh release upload '${{ github.ref_name }}' dist/netfuse-*-macos-universal.tar.gz --clobber
