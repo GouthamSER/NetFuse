@@ -105,7 +105,7 @@ jobs:
       - shell: pwsh
         run: |
           scripts/build.ps1
-          if ((Get-Item dist\net-merge-tray.exe).VersionInfo.ProductName -ne 'net-merge') { throw 'net-merge-tray.exe has no version info' }
+          if ((Get-Item dist\net-merge-tray.exe).VersionInfo.ProductName -ne 'NetFuse') { throw 'net-merge-tray.exe has no version info' }
           go build -o dist/winfakeup.exe ./scripts/winfakeup
           scripts/windows-smoke.ps1 dist\net-merge.exe
 
