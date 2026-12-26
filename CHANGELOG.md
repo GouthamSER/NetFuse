@@ -5,6 +5,20 @@ entry here before pushing a version tag.
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-26
+
+### Fixed
+- **A replugged USB tether is set up again on Windows.** The weak host and forwarding settings were only
+  checked once per interface index, so a phone plugged in again under the same index could stay "no
+  internet". A failed check or change is now retried too.
+- **A replugged adapter is probed again at once**, even when it gets the same address back.
+- **A flow dialed on a just-replugged adapter fails over** to another one instead of failing.
+- **One lost probe no longer marks a working adapter "no internet"**; two in a row do.
+- **Adapters forced with `-include` also get the Windows weak host check.**
+- **`-weight` rejects `NaN` and `Inf`.**
+- **Slow phone links are less often marked "no internet".** The probe waits 4 s instead of 2 s.
+- **`go build ./...` and `go test ./...`** no longer trip over the leftover `cmd/net-merge` copy, which is removed.
+
 ## [0.3.8] - 2026-11-16
 
 First NetFuse release: bug-fixed edition of net-merge 0.3.7 by Goutham Josh. Original project by Rohit Mahto.

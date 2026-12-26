@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"math"
 	"net"
 	"os"
 	"os/signal"
@@ -49,7 +50,7 @@ func (w weightFlags) Set(v string) error {
 		return fmt.Errorf(`want "Name=3", got %q`, v)
 	}
 	n, err := strconv.ParseFloat(v[i+1:], 64)
-	if err != nil || n <= 0 {
+	if err != nil || !(n > 0) || math.IsInf(n, 0) { // !(n > 0) also rejects NaN
 		return fmt.Errorf("weight must be > 0 in %q", v)
 	}
 	w[v[:i]] = n

@@ -87,7 +87,7 @@ Go 1.27 or newer:
 ```
 git clone https://github.com/GouthamSER/NetFuse.git && cd NetFuse
 go test ./...
-go build -ldflags "-X main.version=0.3.8" -o netfuse ./cmd/netfuse
+go build -ldflags "-X main.version=0.3.9" -o netfuse ./cmd/netfuse
 ```
 
 On Linux give it its network rights once with

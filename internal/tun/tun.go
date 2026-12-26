@@ -107,6 +107,9 @@ func cmdError(name string, args []string, err error, out []byte) error {
 // openName is what the OS is asked to call the adapter; macOS only accepts "utunN" and picks the number.
 var openName = tunName
 
+// adapterIndexes lists the adapters flows are pinned to; set by On before configure.
+var adapterIndexes func() []int
+
 // staleHook, if set by a platform, also clears what a crashed run left outside the adapter.
 var staleHook func()
 
@@ -226,6 +229,7 @@ func (t *Tun) On() (err error) {
 		}
 	}()
 	tunnel.T().SetProxy(tunProxy{t.B})
+	adapterIndexes = t.B.S.Indexes
 
 	ip4 := pickNet(usedNets(t.dev.Name()))
 	if ip4.Addr() != tunRange.Addr().Next() {

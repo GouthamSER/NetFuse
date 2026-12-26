@@ -105,3 +105,32 @@ func TestSetLimitBoundsUnknownNames(t *testing.T) {
 		t.Fatal("cap for a known adapter was refused")
 	}
 }
+
+// A replugged tether that gets the same address back must be probed again at once.
+func TestReplugResetsProbeState(t *testing.T) {
+	nic := func(idx int) nics.Nic {
+		return nics.Nic{Name: "usb0", Index: idx, IP: net.IPv4(10, 0, 0, 2), Weight: 1}
+	}
+	s := NewScheduler([]nics.Nic{nic(4)})
+	sl := s.AcquireFor(Fam4, nil)
+	s.SetState(sl, Fam4, false)
+	s.Update([]nics.Nic{nic(9)})
+	if got := s.Snapshot()[0].State; got != "checking" {
+		t.Fatalf("state after replug = %q, want checking", got)
+	}
+}
+
+// One failed probe must not take a working link down; two in a row do.
+func TestProbeNeedsTwoFailures(t *testing.T) {
+	s := NewScheduler([]nics.Nic{{Name: "usb0", Index: 4, IP: net.IPv4(10, 0, 0, 2), Weight: 1}})
+	sl := s.AcquireFor(Fam4, nil)
+	for _, step := range []struct {
+		up   bool
+		want string
+	}{{true, "up"}, {false, "up"}, {true, "up"}, {false, "up"}, {false, "no internet"}} {
+		s.probeResult(sl, Fam4, step.up)
+		if got := s.Snapshot()[0].State; got != step.want {
+			t.Fatalf("after probe up=%v: state %q, want %q", step.up, got, step.want)
+		}
+	}
+}

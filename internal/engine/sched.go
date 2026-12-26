@@ -55,6 +55,7 @@ type Slot struct {
 	present         bool
 	state           [2]linkState
 	lastProbe       [2]time.Time
+	probeFails      [2]int // failed probes in a row
 	downUntil       [2]time.Time
 	lastIn, lastOut [2]int64
 	rateIn, rateOut [2]float64 // bytes/s over the last tick
@@ -260,7 +261,7 @@ func (s *Scheduler) Update(nics []nics.Nic) {
 		found.present = true
 		// A tether that is unplugged and plugged back in keeps its name but gets a new interface
 		// index; a stale one would make every pinned dial fail (ENODEV) and zero the counters.
-		found.index.Store(int64(n.Index))
+		replugged := found.index.Swap(int64(n.Index)) != int64(n.Index)
 		if !s.auto {
 			found.weight = [2]float64{n.Weight, n.Weight}
 		}
@@ -270,8 +271,10 @@ func (s *Scheduler) Update(nics []nics.Nic) {
 			if f == Fam6 {
 				changed = !old.ip6.Equal(na.ip6)
 			}
-			if changed {
+			// A replugged adapter may get the same address back; its old probe result is stale.
+			if changed || replugged {
 				found.state[f] = stateUnknown
+				found.probeFails[f] = 0
 				found.lastProbe[f], found.downUntil[f] = time.Time{}, time.Time{}
 				found.peak[f] = 0
 				if s.auto {
@@ -512,6 +515,40 @@ func (s *Scheduler) SetState(sl *Slot, f Family, up bool) {
 	} else {
 		sl.state[f] = stateDown
 	}
+}
+
+// downAfter is how many probes in a row must fail before a working link counts as down, so one lost
+// packet on a phone tether does not take it out.
+const downAfter = 2
+
+// probeResult records a probe. A link that was up is checked once more, soon, before it goes down.
+func (s *Scheduler) probeResult(sl *Slot, f Family, up bool) {
+	s.mu.Lock()
+	if up {
+		sl.probeFails[f] = 0
+	} else {
+		sl.probeFails[f]++
+		if sl.state[f] == stateUp && sl.probeFails[f] < downAfter {
+			sl.lastProbe[f] = s.now().Add(probeEveryDown - probeEveryUp) // due again in probeEveryDown
+			s.mu.Unlock()
+			return
+		}
+	}
+	s.mu.Unlock()
+	s.SetState(sl, f, up)
+}
+
+// Indexes returns the OS interface indexes of the adapters in use, including ones forced with -include.
+func (s *Scheduler) Indexes() []int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []int
+	for _, sl := range s.slots {
+		if sl.present && sl.Index() > 0 {
+			out = append(out, sl.Index())
+		}
+	}
+	return out
 }
 
 // Fail sidelines a NIC whose link itself is broken (for one address family).

@@ -14,7 +14,7 @@ var probeTargets = [2][]string{
 }
 
 const (
-	probeTimeout   = 2 * time.Second
+	probeTimeout   = 4 * time.Second // phone tethers can take seconds to wake up
 	probeEveryUp   = 15 * time.Second
 	probeEveryDown = 4 * time.Second
 )
@@ -59,7 +59,7 @@ func (s *Scheduler) RunProbes(stop <-chan struct{}) {
 		for _, j := range s.probeDue() {
 			go func() {
 				defer j.sl.probing[j.f].Store(false)
-				s.SetState(j.sl, j.f, probe(j.sl, j.f))
+				s.probeResult(j.sl, j.f, probe(j.sl, j.f))
 			}()
 		}
 	}

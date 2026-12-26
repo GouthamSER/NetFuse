@@ -115,7 +115,10 @@ func classify(err error) dialClass {
 	switch {
 	case errors.As(err, &dns):
 		return dialClass{rep: repHostUnreachable}
-	case is(wsaeAddrNotAvail, syscall.EADDRNOTAVAIL), is(wsaeNetDown, syscall.ENETDOWN):
+	// ENODEV / ENXIO: the adapter was replugged and the pinned interface index is stale until the next
+	// re-scan. Fail over now instead of failing the flow.
+	case errors.Is(err, syscall.ENODEV), errors.Is(err, syscall.ENXIO),
+		is(wsaeAddrNotAvail, syscall.EADDRNOTAVAIL), is(wsaeNetDown, syscall.ENETDOWN):
 		return dialClass{rep: repNetUnreachable, retry: true, linkDown: true}
 	case is(wsaeNetUnreach, syscall.ENETUNREACH):
 		return dialClass{rep: repNetUnreachable, retry: true, linkDown: true}

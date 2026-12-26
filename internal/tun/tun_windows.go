@@ -17,7 +17,6 @@ import (
 	wun "golang.zx2c4.com/wireguard/tun"
 
 	"netfuse/internal/logx"
-	"netfuse/internal/nics"
 )
 
 const openHint = "needs admin and wintun.dll next to netfuse.exe"
@@ -63,7 +62,7 @@ func configure(name string, mtu int, ip4 netip.Prefix) (int, error) {
 		time.Sleep(250 * time.Millisecond)
 	}
 	// Before the capture routes: our pinned sockets must keep working the moment they exist.
-	startStrongHost(ifc.Index)
+	startStrongHost()
 	// Windows gives Wintun adapters an MTU of 65535. Match the stack's MTU, so Windows sizes TCP
 	// segments to it and fragments bigger UDP datagrams instead of sending packets the stack drops.
 	mtuArg := "mtu=" + strconv.Itoa(mtu)
@@ -150,10 +149,10 @@ var strongHost struct {
 
 var strongHostFile = filepath.Join(os.TempDir(), "netfuse-weakhost.txt")
 
-func startStrongHost(tunIdx int) {
+func startStrongHost() {
 	stop := make(chan struct{})
 	strongHost.mu.Lock()
-	strongHost.checked, strongHost.restore, strongHost.stop = map[int]bool{tunIdx: true}, nil, stop
+	strongHost.checked, strongHost.restore, strongHost.stop = map[int]bool{}, nil, stop
 	strongHost.mu.Unlock()
 	syncStrongHost(stop)
 	go func() {
@@ -171,17 +170,29 @@ func startStrongHost(tunIdx int) {
 }
 
 func syncStrongHost(stop chan struct{}) {
-	found, _ := nics.DiscoverNics(nil, nil)
+	found := adapterIndexes() // what the scheduler really uses, so -include adapters are covered
 	strongHost.mu.Lock()
 	defer strongHost.mu.Unlock()
 	if strongHost.stop != stop {
 		return // capture was switched off meanwhile
 	}
+	// Forget adapters that are gone. A replugged tether starts again with the system's own settings,
+	// possibly under the same index, and has to be checked again.
+	present := map[int]bool{}
+	for _, i := range found {
+		present[i] = true
+	}
+	for i := range strongHost.checked {
+		if !present[i] {
+			delete(strongHost.checked, i)
+		}
+	}
 	var idx []string
-	for _, n := range found {
-		if !strongHost.checked[n.Index] {
-			strongHost.checked[n.Index] = true
-			idx = append(idx, strconv.Itoa(n.Index))
+	var pending []int
+	for _, i := range found {
+		if !strongHost.checked[i] {
+			pending = append(pending, i)
+			idx = append(idx, strconv.Itoa(i))
 		}
 	}
 	if len(idx) == 0 {
@@ -197,8 +208,9 @@ func syncStrongHost(stop chan struct{}) {
 	out, err := ps.Output()
 	if err != nil {
 		logx.Printf("warning: could not check the adapters' weak host setting: %v\n", err)
-		return
+		return // not marked as checked: tried again on the next tick
 	}
+	failed := map[string]bool{}
 	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
 		f := strings.Fields(line) // IPv4 14 Enabled Disabled
 		if len(f) != 4 {
@@ -211,14 +223,32 @@ func syncStrongHost(stop chan struct{}) {
 		if err := run("netsh", "interface", fam, "set", "interface", "interface="+f[1],
 			"weakhostsend=disabled", "forwarding=disabled", "store=active"); err != nil {
 			logx.Printf("warning: %v\n", err)
+			failed[f[1]] = true
 			continue
 		}
-		strongHost.restore = append(strongHost.restore, fmt.Sprintf("%s %s weakhostsend=%s forwarding=%s",
-			fam, f[1], strings.ToLower(f[2]), strings.ToLower(f[3])))
+		// Keep the first entry per adapter and family: it holds the settings from before capture.
+		if !hasRestore(strongHost.restore, fam+" "+f[1]+" ") {
+			strongHost.restore = append(strongHost.restore, fmt.Sprintf("%s %s weakhostsend=%s forwarding=%s",
+				fam, f[1], strings.ToLower(f[2]), strings.ToLower(f[3])))
+		}
 		logx.Printf("note: turned off weak host send and forwarding on adapter %s (%s) while merging; "+
 			"Windows ignores pinned connections there. Sharing its connection (Mobile Hotspot) pauses until netfuse is off.\n", f[1], f[0])
 	}
+	for _, i := range pending {
+		if !failed[strconv.Itoa(i)] {
+			strongHost.checked[i] = true
+		}
+	}
 	os.WriteFile(strongHostFile, []byte(strings.Join(strongHost.restore, "\n")), 0o600)
+}
+
+func hasRestore(lines []string, prefix string) bool {
+	for _, l := range lines {
+		if strings.HasPrefix(l, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func stopStrongHost() {
