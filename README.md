@@ -87,7 +87,7 @@ Go 1.27 or newer:
 ```
 git clone https://github.com/GouthamSER/NetFuse.git && cd NetFuse
 go test ./...
-go build -ldflags "-X main.version=0.3.9" -o netfuse ./cmd/netfuse
+go build -ldflags "-X main.version=0.4.0" -o netfuse ./cmd/netfuse
 ```
 
 On Linux give it its network rights once with
@@ -480,3 +480,13 @@ Building a college project? [DormHost](https://dormhost.dev/?utm_source=netfuse&
 ## Support
 
 netfuse is free. If it saves you time, you can support the original developer: [buy him a coffee](https://buymeacoffee.com/rohit267) or [donate with PayPal](https://paypal.me/champdev). Thank you!
+
+## Doctor and backup-only adapters
+
+```
+netfuse doctor                  # test each adapter: internet, DNS, what is wrong
+netfuse run -backup "Ethernet 3"  # use this adapter only when the others are down
+```
+
+In the tray, open an adapter's submenu and tick *Backup only*. The choice is saved. A small internet
+check still runs on a backup adapter, so it uses a little data.

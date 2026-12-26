@@ -5,6 +5,14 @@ entry here before pushing a version tag.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+### Added
+- **`netfuse doctor`** tests each adapter on its own (internet, DNS) and says what is wrong.
+- **Backup-only adapters**: tick *Backup only* in an adapter's tray submenu, or pass `-backup "name"`.
+  It gets connections only when the others have no internet or a connection has to fail over.
+- **The tray menu shows up to 8 adapters** instead of 4.
+
 ## [0.3.9] - 2026-12-26
 
 ### Fixed

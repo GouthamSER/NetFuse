@@ -53,6 +53,7 @@ type Slot struct {
 	// guarded by Scheduler.mu
 	weight          [2]float64
 	present         bool
+	backup          bool // used only when no other adapter can be
 	state           [2]linkState
 	lastProbe       [2]time.Time
 	probeFails      [2]int // failed probes in a row
@@ -133,6 +134,7 @@ type SlotStats struct {
 	LinkIn, LinkOut   float64 // through the adapter by any app, from the OS's counters (bytes/s)
 	Peak, Peak6       float64
 	LimitMbps         float64 // cap in Mbit/s, 0 = unlimited
+	Backup            bool
 }
 
 // Scheduler uses weighted least-busy-flows per address family. Automatic mode
@@ -143,6 +145,7 @@ type Scheduler struct {
 	slots  []*Slot
 	auto   bool
 	limits map[string]float64 // adapter name -> Mbit/s, 0 or absent = unlimited
+	backup map[string]bool    // adapter names that are backup-only
 	now    func() time.Time
 }
 
@@ -180,6 +183,37 @@ func (s *Scheduler) SetLimit(name string, mbitPerSec float64) {
 			sl.setLimit(mbitPerSec)
 		}
 	}
+}
+
+// SetBackup marks an adapter as backup-only: it gets flows only when no other adapter can take them.
+// Like a limit, it is kept by name, so it survives a replug.
+func (s *Scheduler) SetBackup(name string, on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.backup == nil {
+		s.backup = map[string]bool{}
+	}
+	if on {
+		s.backup[name] = true
+	} else {
+		delete(s.backup, name)
+	}
+	for _, sl := range s.slots {
+		if sl.key == name {
+			sl.backup = on
+		}
+	}
+}
+
+// Backups returns the backup-only adapter names, for saving.
+func (s *Scheduler) Backups() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make([]string, 0, len(s.backup))
+	for name := range s.backup {
+		out = append(out, name)
+	}
+	return out
 }
 
 // maxLimits bounds how many caps are kept for adapters that are not currently known. Real machines
@@ -255,6 +289,7 @@ func (s *Scheduler) Update(nics []nics.Nic) {
 			sl.index.Store(int64(n.Index))
 			sl.addr.Store(na)
 			sl.setLimit(s.limits[n.Name])
+			sl.backup = s.backup[n.Name]
 			s.slots = append(s.slots, sl)
 			continue
 		}
@@ -372,7 +407,7 @@ func (s *Scheduler) Tick(dt time.Duration) {
 			} else {
 				idle[sl] = true
 			}
-			if !sl.present || sl.ip(f) == nil {
+			if sl.backup || !sl.present || sl.ip(f) == nil {
 				continue
 			}
 			live++
@@ -386,7 +421,7 @@ func (s *Scheduler) Tick(dt time.Duration) {
 			}
 		}
 		for _, sl := range s.slots {
-			if sl.present && sl.ip(f) != nil && sl.peak[f] < minMeasuredPeak {
+			if !sl.backup && sl.present && sl.ip(f) != nil && sl.peak[f] < minMeasuredPeak {
 				measured = false
 			}
 		}
@@ -397,7 +432,7 @@ func (s *Scheduler) Tick(dt time.Duration) {
 			if !sl.present || sl.ip(f) == nil {
 				continue
 			}
-			if live < 2 || !measured {
+			if sl.backup || live < 2 || !measured {
 				sl.weight[f] = 1
 			} else {
 				sl.weight[f] = math.Max(0.05, sl.peak[f]/maxPeak)
@@ -418,7 +453,8 @@ func (s *Scheduler) AcquireFor(f Family, skip map[string]struct{}) *Slot {
 	// Tiers: 0 = probed up, 1 = not probed yet, 2 = probe failed or link error cooldown.
 	// Only the best non-empty tier is used, so a dead tether gets no flows but, if every NIC
 	// looks dead, flows still go somewhere rather than nowhere.
-	var tiers [3][]*Slot
+	// Backup adapters rank below every usable primary, but above a primary that looks dead.
+	var tiers [6][]*Slot
 	for _, sl := range s.slots {
 		if !sl.present || sl.ip(f) == nil {
 			continue
@@ -432,6 +468,14 @@ func (s *Scheduler) AcquireFor(f Family, skip map[string]struct{}) *Slot {
 			t = 2
 		case sl.state[f] == stateUp:
 			t = 0
+		}
+		switch { // order: primary up, primary unknown, backup up, backup unknown, primary down, backup down
+		case t == 2 && sl.backup:
+			t = 5
+		case t == 2:
+			t = 4
+		case sl.backup:
+			t += 2
 		}
 		tiers[t] = append(tiers[t], sl)
 	}
@@ -575,6 +619,7 @@ func (s *Scheduler) Snapshot() []SlotStats {
 			LinkIn: sl.linkRateIn, LinkOut: sl.linkRateOut,
 			Peak: sl.peak[Fam4], Peak6: sl.peak[Fam6],
 			LimitMbps: sl.limitMbps(),
+			Backup:    sl.backup,
 		}
 		if a.ip4 != nil {
 			st.IP, st.State = a.ip4.String(), sl.state[Fam4].String()

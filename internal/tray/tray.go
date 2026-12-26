@@ -20,7 +20,7 @@ import (
 	"netfuse/internal/update"
 )
 
-const trayRows = 4 // adapters shown in the menu; extra rows stay hidden
+const trayRows = 8 // adapters shown in the menu; extra rows stay hidden
 
 // Run shows the tray icon and blocks until Quit, and closes ready once the icon exists. With
 // startOn it merges as soon as it can (at once, or, with autoPause, once two connections work).
@@ -50,6 +50,9 @@ type trayUI struct {
 	limitUnlim  [trayRows]*systray.MenuItem
 	limitPreset [trayRows][]*systray.MenuItem
 
+	backupClicks chan int
+	backupItem   [trayRows]*systray.MenuItem
+
 	header, toggleItem, v6Item, autoItem, signInItem *systray.MenuItem
 	versionItem                                      *systray.MenuItem
 	rows                                             []*systray.MenuItem
@@ -72,6 +75,7 @@ func (u *trayUI) onReady() {
 	u.header.Disable()
 	systray.AddSeparator()
 	u.limitClicks = make(chan limitClick, trayRows)
+	u.backupClicks = make(chan int, trayRows)
 	for i := 0; i < trayRows; i++ {
 		r := systray.AddMenuItem("", "Click to cap this adapter's speed (download and upload)")
 		u.rows = append(u.rows, r)
@@ -84,6 +88,12 @@ func (u *trayUI) onReady() {
 			}()
 			return it
 		}
+		u.backupItem[i] = r.AddSubMenuItemCheckbox("Backup only", "Use this adapter only when the others have no internet (saves mobile data).", false)
+		go func(it *systray.MenuItem) {
+			for range it.ClickedCh {
+				u.backupClicks <- i
+			}
+		}(u.backupItem[i])
 		u.limitUnlim[i] = addLimit(0, "Unlimited")
 		for _, mbitPerSec := range limitPresets {
 			u.limitPreset[i] = append(u.limitPreset[i], addLimit(mbitPerSec, limitText(mbitPerSec)))
@@ -154,6 +164,14 @@ func (u *trayUI) onReady() {
 			case <-u.versionItem.ClickedCh:
 				if err := platform.OpenURL(update.ReleasesURL); err != nil {
 					logx.Printf("error: opening the release page: %v\n", err)
+				}
+			case i := <-u.backupClicks:
+				if name := u.rowNames[i]; name != "" {
+					u.sched.SetBackup(name, !u.backupItem[i].Checked())
+					if err := state.SaveBackups(u.stateDir, u.sched.Backups()); err != nil {
+						u.lastErr = "backup only: " + err.Error()
+						logx.Printf("error: %v\n", err)
+					}
 				}
 			case c := <-u.limitClicks:
 				if c.name != "" {
@@ -304,6 +322,9 @@ func (u *trayUI) refresh() {
 		if s.LimitMbps > 0 {
 			txt += "  limit " + limitText(s.LimitMbps)
 		}
+		if s.Backup {
+			txt += "  backup"
+		}
 		if on {
 			txt += fmt.Sprintf("  (%d flows via netfuse)", s.Active)
 		}
@@ -319,6 +340,13 @@ func (u *trayUI) refresh() {
 			u.lastRows[i] = txt
 		}
 		u.showLimit(i, s.LimitMbps)
+		if it := u.backupItem[i]; it.Checked() != s.Backup {
+			if s.Backup {
+				it.Check()
+			} else {
+				it.Uncheck()
+			}
+		}
 	}
 
 	// Hover tooltip: one line per adapter, so speeds are visible without opening the menu.

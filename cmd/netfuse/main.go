@@ -33,12 +33,13 @@ const usage = `netfuse: use all your network adapters at once.
   netfuse limit      list the saved speed limits
   netfuse socks      plain SOCKS5 proxy on 127.0.0.1:1080 (no admin, per-app)
   netfuse list       show detected adapters
+  netfuse doctor     test each adapter (internet, DNS) and say what is wrong
   netfuse autostart on|off|status   start the tray at sign-in (Windows: no UAC prompt)
   netfuse cleanup    remove leftover routes after a crash (admin/root)
   netfuse install    macOS: sudo netfuse install lets the tray start without a password
   netfuse version
 
-Flags for run/socks: -include "WiFi,Ethernet 3"  -weight "Name=3"  -auto-weight=false  -stats 5s
+Flags for run/socks/tray: -backup "Phone"  -include "WiFi,Ethernet 3"  -weight "Name=3"  -auto-weight=false  -stats 5s
 `
 
 type weightFlags map[string]float64
@@ -59,6 +60,7 @@ func (w weightFlags) Set(v string) error {
 
 type common struct {
 	include  string
+	backup   string
 	weights  weightFlags
 	rescan   time.Duration
 	stats    time.Duration
@@ -72,6 +74,7 @@ type common struct {
 
 func (c *common) register(fs *flag.FlagSet) {
 	c.weights = weightFlags{}
+	fs.StringVar(&c.backup, "backup", "", "comma-separated adapter names to use only when the others have no internet")
 	fs.StringVar(&c.include, "include", "", "comma-separated adapter names to use (default: all non-virtual)")
 	fs.Var(c.weights, "weight", `fixed adapter weight, repeatable: -weight "Wi-Fi=3"`)
 	fs.DurationVar(&c.rescan, "rescan", 3*time.Second, "adapter re-scan interval")
@@ -140,6 +143,21 @@ func (c *common) boot(mode func() string) (*engine.Scheduler, *engine.Balancer, 
 		logx.Printf("warning: %v (ignored)\n", err) // a bad limits file must not stop merging
 	} else {
 		sched.SetLimits(limits)
+	}
+	saved, err := state.LoadBackups(c.stateDir)
+	if err != nil {
+		logx.Printf("warning: %v (ignored)\n", err)
+	}
+	for _, name := range append(saved, strings.Split(c.backup, ",")...) {
+		if name = strings.TrimSpace(name); name == "" {
+			continue
+		}
+		for _, n := range nics { // match the adapter's own spelling, as -include ignores case
+			if strings.EqualFold(n.Name, name) {
+				name = n.Name
+			}
+		}
+		sched.SetBackup(name, true)
 	}
 	for _, n := range nics {
 		logx.Printf("  + %s\n", describeNic(n))
@@ -210,6 +228,9 @@ func formatNICs(snap []engine.SlotStats) string {
 		if s.LimitMbps > 0 {
 			lim = "  limit " + limitPhrase(s.LimitMbps)
 		}
+		if s.Backup {
+			lim += "  backup"
+		}
 		fmt.Fprintf(&sb, "%-14s v4 %-11s v6 %-11s link down %6.1f up %5.1f Mbit/s  via netfuse %6.1f  active %3d  total %5d  w %.2f/%.2f  failed %d%s%s\n",
 			s.Name, s.State, s.State6, s.LinkIn*8/1e6, s.LinkOut*8/1e6, (s.RateIn+s.RateOut)*8/1e6, s.Active, s.Total, s.Weight, s.Weight6, s.Failed, lim, gone)
 	}
@@ -270,6 +291,8 @@ func main() {
 		cmdSocks(args)
 	case "list":
 		cmdList(args)
+	case "doctor":
+		cmdDoctor(args)
 	case "cleanup":
 		cmdCleanup()
 	default:
